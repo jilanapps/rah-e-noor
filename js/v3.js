@@ -11,7 +11,8 @@ function q(s,r){return (r||D).querySelector(s);}
 function qa(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function pad(n){return (n<10?'0':'')+n;}
-function hm12(d){var h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12;if(!h)h=12;return pad(h)+':'+pad(m)+'|'+ap;}
+function hm12(d){var h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12;if(!h)h=12;return h+':'+pad(m)+'|'+ap;}
+function hm12p(d){var h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12;if(!h)h=12;return pad(h)+':'+pad(m)+'|'+ap;}
 function t12(d){var p=hm12(d).split('|');return p[0]+' '+p[1];}
 function safe(f){try{return f();}catch(e){if(W.console)console.warn('[v3]',e);}}
 
@@ -100,6 +101,14 @@ function todayH(){
   return null;
 }
 W.rnTodayH=todayH;
+var UDIG='۰۱۲۳۴۵۶۷۸۹';function udig(x){return String(x).replace(/[0-9]/g,function(c){return UDIG[+c];});}
+W.tick=function(){
+  var now=new Date(),gd=$('gregDate');if(gd)gd.textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/^(\w+) /,'$1, ');
+  var hd=$('hijriDate');if(hd){var h=todayH();hd.textContent=h?udig(h.d)+' '+HN_UR[h.m]+' '+udig(h.y)+'ھ':'';hd.title=W.hijriText();}
+  var gl=$('gmtLine');if(gl){var c=curLoc(),el=W._elevTxt,m='';
+    if(el){var f=parseFloat(String(el).replace(/[^0-9.\-]/g,''));if(!isNaN(f))m=' · ↑ '+Math.round(/feet|ft/i.test(el)?f*0.3048:f)+' m';}
+    gl.textContent=c?(c.lat.toFixed(3)+'° N · '+c.lon.toFixed(3)+'° E'+m):('GMT '+(-now.getTimezoneOffset()/60).toFixed(1)+m);}
+};
 W.hijriText=function(){var h=todayH();if(!h)return '';return h.d+' '+(HN_EN[h.m]||'')+' '+h.y+' AH';};
 function hijriUr(){var h=todayH();if(!h)return '';return h.d+' '+(HN_UR[h.m]||'')+' '+h.y+'ھ';}
 function renderAdj(){
@@ -269,9 +278,9 @@ function pState(){return prayerState();}
 W.renderPrayerRows=function(){
   var s=pState(),ap=aPrefs(),now=new Date(),school=store.get('school','1');
   var rows=PRAY5.map(function(k){
-    var d=toDate(PT[k]),p=hm12(d).split('|'),on=ap[k]!==false,isNext=k===s.next,done=!isNext&&d<now&&!(s.next==='Fajr'&&k!=='Isha'&&false);
-    var sub=k==='Fajr'?'Ends '+t12(toDate(PT.Sunrise)):(k==='Asr'?(school==='1'?'Hanafi':"Shafi'i"):(k==='Isha'?'Hanafi':''));
-    if(isNext)sub=(sub?sub+' · ':'')+'Next';
+    var d=toDate(PT[k]),p=hm12(d).split('|'),on=ap[k]!==false,isNext=k===s.next,done=!isNext&&d<now;
+    var sub={Fajr:'Sunrise '+t12(toDate(PT.Sunrise)),Dhuhr:'Dhuhr',Asr:(school==='1'?'Hanafi':"Shafi'i"),Maghrib:'Sunset',Isha:'Hanafi'}[k];
+    if(isNext){var ms=d-now;if(ms<0)ms+=864e5;sub+=' · in '+Math.floor(ms/36e5)+'h '+pad(Math.floor(ms%36e5/6e4))+'m';}
     return '<div class="pt'+(isNext?' next':'')+(done?' done':'')+'"><span class="ic">'+PIC[k]+'</span>'+
       '<div class="nm">'+PNAME[k]+(sub?'<small>'+sub+'</small>':'')+'</div><span class="urn">'+PUR[k]+'</span>'+
       '<span class="tm">'+p[0]+'<small>'+p[1]+'</small></span>'+
@@ -318,7 +327,7 @@ W.updateRing=function(){
     var rn=$('ringName');if(rn)rn.textContent=PNAME[s.next]+' in';
     var rt=$('ringTime');if(rt)rt.textContent=pad(hh)+':'+pad(mm)+':'+pad(ss);
     var ra=$('ringAt');if(ra)ra.textContent='at '+t12(nextD);
-    var nn=$('nextName');if(nn&&nn.textContent!==PNAME[s.next]){nn.textContent=PNAME[s.next];$('nextUr').textContent=PUR[s.next];}
+    var nn=$('nextName');if(nn&&nn.textContent!==PNAME[s.next]){nn.textContent=PNAME[s.next];$('nextUr').textContent=PUR[s.next]+(s.next==='Asr'?(store.get('school','1')==='1'?' · حنفی':' · شافعی'):'');}
     var mk=now.getHours()+':'+now.getMinutes();
     if(W._v3min!==mk){W._v3min=mk;W.renderPrayerRows();webAzanCheck(now);}
   }catch(e){}
@@ -520,7 +529,7 @@ function drawShareCard(){
     cells.forEach(function(cl,i){var col=i%2,row=Math.floor(i/2);var cx=x0+(1-col)*(cw+26),cy=y0+row*(ch+26); /* rtl: first cell on the right */
       roundRect(ctx,cx,cy,cw,ch,28);ctx.fillStyle='rgba(255,255,255,.08)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(212,175,55,.5)';ctx.stroke();
       ctx.direction='rtl';ctx.font='bold 50px Naskh, serif';ctx.fillStyle='#fff';ctx.fillText(cl[0],cx+cw/2,cy+78);
-      var p=hm12(cl[1]).split('|');ctx.direction='ltr';ctx.font='bold 64px sans-serif';ctx.fillStyle='#f3d27a';var w1=ctx.measureText(p[0]).width;
+      var p=hm12p(cl[1]).split('|');ctx.direction='ltr';ctx.font='bold 64px sans-serif';ctx.fillStyle='#f3d27a';var w1=ctx.measureText(p[0]).width;
       ctx.font='bold 30px sans-serif';var w2=ctx.measureText(' '+p[1]).width;var sx=cx+cw/2-(w1+w2)/2;
       ctx.textAlign='left';ctx.font='bold 64px sans-serif';ctx.fillStyle='#f3d27a';ctx.fillText(p[0],sx,cy+160);
       ctx.font='bold 30px sans-serif';ctx.fillStyle='#fff';ctx.fillText(' '+p[1],sx+w1,cy+160);ctx.textAlign='center';});
@@ -561,6 +570,11 @@ function openSaved(){
   qa('[data-svs]',$('rdrBody')).forEach(function(b){b.onclick=function(){var s=savedItems()[+b.dataset.svs];if(s)W.shareText(s.t,s.t+'\n\n'+s.x);};});
   qa('[data-svd]',$('rdrBody')).forEach(function(b){b.onclick=function(){var l2=savedItems();l2.splice(+b.dataset.svd,1);store.set('rnSaved',l2);paintBm();openSaved();};});
 }
+W.renderNewsfeed=function(){
+  try{var a=todayAyat(),el=$('ayatTxt');if(el)el.innerHTML='<div class="ar" style="font-size:20px;color:var(--em)">'+a.ar+'</div><div class="ur" style="font-size:14.5px">'+a.ur+'</div><div class="note" style="margin-top:2px">— '+esc(a.ref)+'</div>';}catch(e){}
+  try{var t=todayDuaTime(),el2=$('duaTimeTxt');if(el2)el2.innerHTML='<b>'+t.t+'</b> — '+t.d;}catch(e){}
+};
+safe(W.renderNewsfeed);
 /* hadith / dua share buttons on home: rebind through the new share */
 $('shareHadithBtn').onclick=function(){var it=nfItem('hadith');if(it)W.shareText(it.t,'📜 '+it.t+' • آج کی حدیث\n\n'+it.x);};
 $('shareDuaBtn').onclick=function(){var it=nfItem('dua');if(it)W.shareText(it.t,'🤲 '+it.t+' • آج کی دعا\n\n'+it.x);};
@@ -639,6 +653,17 @@ W.toggleAudio=function(url,btn){
 };
 var _oldCloseOv=W.closeOv;W.closeOv=function(){stopQ();_oldCloseOv();};
 safe(function(){$('rdrBack').onclick=W.closeOv;});
+
+var SPL={'Sahih al-Bukhari':'ب','Sahih Muslim':'م','Riyad-us-Saliheen':'ر','Hisn-ul-Muslim':'ح','Tafheem-ul-Quran':'ت','Sirat-ul-Jinan':'ص','Bahar-e-Shariat':'ش','Faizan-e-Sunnat':'ف','Seerat-un-Nabi':'س','Tafsir Ibn Kathir':'ك','Bulugh al-Maram':'ل'};
+var SPINE={Hadith:'#6b3e1f',Ethics:'#3f4f7a',Duas:'#1f6f78',Tafsir:'#0f5a44',Fiqh:'#7a2e2e',Sunnah:'#2f6b3a',Seerah:'#8a2f3a'};
+W.renderLib=function(qq){qq=(qq||'').toLowerCase();
+  var list=BOOKS.filter(function(b){return (b.t+b.au+b.c+b.d).toLowerCase().indexOf(qq)>=0;});
+  $('libList').innerHTML=list.length?list.map(function(b){var ar=SPL[b.t]||b.t.charAt(0);
+    return '<div class="book"><div class="spine" style="background:'+(SPINE[b.c]||'#0f5a44')+'">'+esc(ar)+'</div><div style="flex:1;min-width:0"><div class="t">'+esc(b.t)+'</div><div class="au">'+esc(b.au)+'</div><div class="d">'+esc(b.d)+'</div><div class="ps"><span class="pill">'+esc(b.c)+'</span>'+(b.u?' <button class="tool-btn" data-bookurl="'+esc(b.u)+'">📖 Read online</button>':'')+'</div></div></div>';}).join('')
+    :'<div class="note">No books found. <span class="ur">کوئی کتاب نہیں ملی۔</span></div>';
+  qa('[data-bookurl]',$('libList')).forEach(function(el){el.onclick=function(){window.open(el.dataset.bookurl,'_blank');};});
+};
+safe(function(){W.renderLib('');$('libSearch').oninput=function(e){W.renderLib(e.target.value);};});
 
 /* ---------------- after times load ---------------- */
 function afterTimes(){W.renderPrayers();schedule();renderAzanWarn();}
