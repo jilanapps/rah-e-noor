@@ -64,6 +64,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_RC = 1001;
     private long downloadId = -1;
+    // v3.0: true only in the Google Play build (set by build script) — Play build has NO self-updater
+    static final boolean PLAY_BUILD = false;
     private boolean offlineShown = false;
 
     @Override protected void onCreate(Bundle b) {
@@ -74,8 +76,13 @@ public class MainActivity extends Activity {
                 checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,
                     android.Manifest.permission.ACCESS_COARSE_LOCATION}, 2001);
+            } else if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2002);
             }
         } catch (Exception e) {}
+        AzanScheduler.ensureChannels(this);
+        AzanScheduler.armNext(this);
         wv = new WebView(this);
         WebSettings ws = wv.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -154,6 +161,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams wvParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
         root.addView(wv, wvParams);
+        if (PLAY_BUILD) { // ads only in the Google Play build
         adView = new AdView(this);
         adView.setVisibility(View.GONE); // shown only after an ad actually loads
         LinearLayout.LayoutParams adParams = new LinearLayout.LayoutParams(
@@ -161,18 +169,13 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         adParams.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
         root.addView(adView, adParams);
+        }
         setContentView(root);
         // Offline-first: the app is bundled inside the APK and works without internet.
         // Prayer times use the built-in calculator offline; live times load when online.
         wv.loadUrl(HOME_URL);
-        if (isOnline()) checkForUpdate();
-        initAdMobBanner();
-        IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(downloadReceiver, f, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(downloadReceiver, f);
-        }
+        if (!PLAY_BUILD && isOnline()) checkForUpdate();
+        if (PLAY_BUILD) initAdMobBanner();
     }
 
     // ---- AdMob anchored adaptive banner (Google Mobile Ads SDK) ----
@@ -209,6 +212,16 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return AdSize.BANNER;
         }
+    }
+
+    @Override public void onRequestPermissionsResult(int rc, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(rc, perms, res);
+        try {
+            if (rc == 2001 && Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2002);
+            }
+        } catch (Exception e) {}
     }
 
     @Override protected void onPause() {
@@ -313,6 +326,39 @@ public class MainActivity extends Activity {
                 }});
             }}).start();
         }
+        // ---- v3.0: native azan + silent scheduler (works with the app closed) ----
+        @JavascriptInterface public void scheduleAzan(String eventsJson) { AzanScheduler.save(MainActivity.this, eventsJson); }
+        @JavascriptInterface public String azanStatus() { return AzanScheduler.status(MainActivity.this); }
+        @JavascriptInterface public boolean isPlayBuild() { return PLAY_BUILD; }
+        @JavascriptInterface public void testAzan(String prayer) { AzanReceiver.showAzan(MainActivity.this, prayer == null ? "Asr" : prayer); }
+        @JavascriptInterface public void stopAzan() {
+            try { ((android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(AzanScheduler.NOTIF_ID); } catch (Exception e) {}
+        }
+        @JavascriptInterface public void silentNow(boolean on) { AzanReceiver.silent(MainActivity.this, on); }
+        @JavascriptInterface public void openAzanSettings(final String which) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i;
+                    if ("exact".equals(which) && Build.VERSION.SDK_INT >= 31) {
+                        i = new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", Uri.parse("package:" + getPackageName()));
+                    } else if ("dnd".equals(which) && Build.VERSION.SDK_INT >= 23) {
+                        i = new Intent("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS");
+                    } else if ("notif".equals(which) && Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2002);
+                        return;
+                    } else if (Build.VERSION.SDK_INT >= 26) {
+                        i = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
+                        i.putExtra("android.provider.extra.APP_PACKAGE", getPackageName());
+                    } else {
+                        i = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()));
+                    }
+                    startActivity(i);
+                } catch (Exception e) {
+                    try { startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()))); } catch (Exception ex) {}
+                }
+            }});
+        }
         @JavascriptInterface
         public void shareText(final String title, final String text) {
             runOnUiThread(new Runnable() { public void run() {
@@ -370,7 +416,9 @@ public class MainActivity extends Activity {
                 .setTitle("🕌 Rah-e-Noor Update")
                 .setMessage(msg)
                 .setPositiveButton("⬇ Download", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) { startApkDownload(apkUrl); }
+                    public void onClick(DialogInterface d, int w) {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))); } catch (Exception e) {}
+                    }
                 })
                 .setNegativeButton("Baad me / Later", null)
                 .setCancelable(true)
@@ -435,7 +483,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        try { unregisterReceiver(downloadReceiver); } catch (Exception e) {}
         try { if (adView != null) adView.destroy(); } catch (Exception e) {}
         try { if (wv != null) wv.destroy(); } catch (Exception e) {}
         super.onDestroy();

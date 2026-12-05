@@ -417,42 +417,39 @@ body.dark nav button.on{color:#f06292;}
 #toast .ur{direction:rtl;}
 .pt-src{font-size:.78em; color:var(--muted); padding:10px 14px 12px;}
 </style>
+<link rel="stylesheet" href="css/v3.css">
 </head>
 <body>
 <!-- ================= HEADER (v2.5 mosque header) ================= -->
-<header id="rnHeader">
-  <div class="hdr-top">
-    <button class="icon-btn" id="menuBtn" title="Menu">☰</button>
-    <div class="hdr-actions">
-      <span style="font-size:11px;opacity:.65;align-self:center">v2.25</span>
-      <button class="theme-pill" id="themePill">🎨 Change Theme</button>
-      <button class="info-btn" id="infoBtn" title="Info">i</button>
+<!-- ================= v3.0 APP BAR + HERO (approved redesign 2026-12-05) ================= -->
+<div id="rnHeader">
+  <div class="appbar">
+    <img src="icon-192.png" alt="" class="appicon">
+    <div class="t">Rah-e-Noor<small><span class="ur">راہِ نور</span> · Prayer &amp; Quran</small></div>
+    <div class="sp"></div>
+    <button class="ibtn" id="azanBellBtn" title="Azan settings" aria-label="Azan settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></button>
+    <button class="ibtn" id="infoBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
+    <button id="menuBtn" style="display:none" aria-hidden="true"></button>
+    <button id="themePill" style="display:none" aria-hidden="true"></button>
+  </div>
+  <div class="hero" id="heroCard">
+    <div class="top">
+      <button class="loc" id="locOpenBtn" title="Change location">Your location
+        <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="cityLine">Locating…</span></b>
+        <span class="sub" id="gmtLine">—</span></button>
+      <div class="dates"><span id="gregDate"></span><div class="nk" id="hijriDate"></div></div>
+    </div>
+    <div class="ringwrap">
+      <div class="ring"><svg viewBox="0 0 150 150" id="ringSvg" aria-label="Countdown ring"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle id="ringProg" cx="75" cy="75" r="64" fill="none" stroke="url(#rnGG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="402.1" stroke-dashoffset="402.1"/><defs><linearGradient id="rnGG"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c99a3a"/></linearGradient></defs></svg>
+        <div class="in"><div><div class="n" id="ringName">—</div><div class="c" id="ringTime">--:--:--</div><div class="s" id="ringAt"></div></div></div></div>
+      <div class="nextinfo"><div class="k">Next prayer</div><div class="v" id="nextName">—</div><div class="ur" id="nextUr"></div>
+        <div class="chips"><span class="chip" id="chipAsr">Hanafi</span><span class="chip" id="chipMethod">Karachi method</span><span class="chip" id="chipAzan">Azan ON</span></div></div>
     </div>
   </div>
-  <div class="hdr-main">
-    <div class="ring-wrap">
-      <svg id="ringSvg" viewBox="0 0 140 140" aria-label="Countdown ring">
-        <g id="ringTicks"></g>
-        <circle id="ringProg" cx="70" cy="70" r="52" fill="none" stroke="#E8543F"
-          stroke-width="7" stroke-linecap="round" transform="rotate(-90 70 70)"
-          stroke-dasharray="326.7" stroke-dashoffset="0"/>
-      </svg>
-      <div class="ring-label">
-        <div id="ringName">—</div>
-        <div id="ringTime">—</div>
-      </div>
-    </div>
-    <div class="hdr-lines">
-      <div class="hline">🌙 <span id="hijriDate" class="ur"></span></div>
-      <div class="hline">📅 <span id="gregDate"></span></div>
-      <div class="hline">🏔️ <span id="gmtLine">GMT: 5.0, Height: —</span></div>
-      <div class="hline">📍 <span id="cityLine">Lahore, Pakistan</span></div>
-    </div>
-  </div>
-</header>
+</div>
 
 <main>
-<!-- ================= PAGE: HOME (v2.5 redesign) ================= -->
+<!-- ================= PAGE: HOME (v3.0 redesign) ================= -->
 <section class="page active" id="pg-home">
   <div class="card" id="updateCard" style="display:none;border:2px solid var(--gold);background:#fff8e1">
     <div style="font-weight:700">🎉 Naya version available hai!</div>
@@ -460,100 +457,135 @@ body.dark nav button.on{color:#f06292;}
     <a href="https://jilanapps.github.io/rah-e-noor/rah-e-noor.apk" class="btn gold" style="display:inline-block;margin-top:8px;text-decoration:none">📥 Update Download Karein</a>
   </div>
 
-  <!-- Dedication: Rani ke esal-e-sawab ke liye -->
-  <div class="card" style="text-align:center;border:2px solid var(--gold);background:#fff8e1">
-    <div style="font-weight:700">🤲 Ye app <b>Rani</b> ke esal-e-sawab ke liye waqf hai</div>
-    <div class="ur" style="margin-top:4px">یہ ایپ رانی کے ایصالِ ثواب کے لیے وقف ہے</div>
-    <div class="note" style="margin-top:4px">Allah unki maghfirat farmaye aur unhein Jannat-ul-Firdous me aala muqam ata farmaye. <span class="ur">آمین</span></div>
+  <!-- Dedication: Rani ke esal-e-sawab ke liye (PERMANENT — never remove) -->
+  <div class="rani" id="raniCard">
+    <div class="en">Ye app Rani ke esal-e-sawab ke liye waqf hai</div>
+    <div class="ur">یہ ایپ رانی کے ایصالِ ثواب کے لیے وقف ہے</div>
+    <div class="dua">اَللّٰھُمَّ اجْعَلْھَا لَنَا شَافِعَۃً وَّمُشَفَّعَۃً</div>
+    <div class="note" style="margin-top:2px">Allah unki maghfirat farmaye aur unhein Jannat-ul-Firdous me aala muqam ata farmaye. <span class="ur">آمین</span></div>
   </div>
 
-  <!-- Prayer times card -->
-  <div class="pcard" id="prayerCard">
+  <div class="card azwarn" id="azanWarn" style="display:none"></div>
+
+  <!-- Timetable -->
+  <div class="card tt" id="prayerCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div><b style="font-size:16px">Today's Prayer Times</b><div class="ur" style="font-size:13px;color:var(--muted);line-height:1.6">آج کے اوقاتِ نماز</div></div>
+      <button class="btn sm" id="ptShareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+    </div>
+    <div class="seg" role="tablist" style="margin:8px 0 6px"><button id="pillFard" class="on">Fard</button><button id="pillOther">Other Times</button></div>
     <div id="ptimeRows"></div>
+    <div id="otherCard" style="display:none">
+      <div id="otherRows"></div>
+      <div class="pt-src">Ishraq ≈ Sunrise + 15 min • Zawal ≈ Dhuhr − 10 min • Tahajjud = last third of night</div>
+    </div>
   </div>
 
-  <!-- Fard / Other toggle -->
-  <div class="pill-toggle" role="tablist">
-    <button id="pillFard" class="on">Farḍ Times</button>
-    <button id="pillOther">Other Times</button>
-  </div>
-  <div class="pcard" id="otherCard" style="display:none">
-    <div id="otherRows"></div>
-    <div class="pt-src">Ishraq ≈ Sunrise + 15 min • Zawal ≈ Dhuhr − 10 min • Tahajjud = last third of night</div>
+  <!-- Ramzan Sehri / Iftar (shown in Ramadan; always available from Ramadan section) -->
+  <div class="card sehri" id="sehriCard" style="display:none">
+    <div class="row" style="justify-content:space-between"><div><b>Ramzan · Sehri &amp; Iftar</b><div class="ur" style="font-size:13px;color:var(--muted);line-height:1.6">سحری و افطار</div></div><button class="btn sm" id="sehriShareBtn">Share</button></div>
+    <div class="sigrid"><div><small>Sehri ends</small><b id="sehriHome">—</b><span class="ur">سحری</span></div><div><small>Iftar</small><b id="iftarHome">—</b><span class="ur">افطار</span></div></div>
   </div>
 
-  <!-- Shortcut cards -->
-  <div class="sec-head">Quick Access • <span class="ur">فوری رسائی</span></div>
-  <div class="scrl" id="shortcutRow">
-    <div class="scard c-green" data-go="quran"><span class="st">Quran</span><span class="sur ur">قرآن</span><span class="sic">📖</span></div>
-    <div class="scard c-orange" data-go="hadith"><span class="st">Hadees</span><span class="sur ur">حدیث</span><span class="sic">📜</span></div>
-    <div class="scard c-purple" data-go="hajj"><span class="st">Hajj & Umrah</span><span class="sur ur">حج و عمرہ</span><span class="sic">🕋</span></div>
-    <div class="scard c-purple" data-go="qa"><span class="st">Question &amp; Answer</span><span class="sur ur">سوال جواب</span><span class="sic">💬</span></div>
-    <div class="scard c-orange" data-go="durood"><span class="st">Durood Sharif</span><span class="sur ur">درود شریف</span><span class="sic">📿</span></div>
-    <div class="scard c-brown" data-go="rahnumai"><span class="st">Rahnumai</span><span class="sur ur">رہنمائی</span><span class="sic">🧭</span></div>
-    <div class="scard c-green" data-go="tasbeeh"><span class="st">Tasbeeh</span><span class="sur ur">تسبیح</span><span class="sic">📿</span></div>
-    <div class="scard c-orange" data-go="duas"><span class="st">Duas</span><span class="sur ur">دعائیں</span><span class="sic">🤲</span></div>
+  <div class="sec"><h3>Quick Access</h3><span class="ur">فوری رسائی</span></div>
+  <div class="qagrid" id="shortcutRow">
+    <div data-go="quran"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 013 3v14a2 2 0 00-2-2H2zM22 4h-7a3 3 0 00-3 3v14a2 2 0 012-2h8z"/></svg></div><div class="l">Quran</div><div class="ur">قرآن</div></div>
+    <div data-go="hadith"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM8 7h8M8 11h6"/></svg></div><div class="l">Hadees</div><div class="ur">حدیث</div></div>
+    <div data-go="duas"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11V5a2 2 0 014 0v6M11 10V4a2 2 0 014 0v7M15 11V7a2 2 0 014 0v7a7 7 0 01-14 0v-3a2 2 0 014 0"/></svg></div><div class="l">Duas</div><div class="ur">دعائیں</div></div>
+    <div data-go="dailyimg"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div><div class="l">Daily Image</div><div class="ur">روزانہ تصویر</div></div>
+    <div data-go="namaz"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/></svg></div><div class="l">Namaz</div><div class="ur">نماز</div></div>
+    <div data-go="kalima"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg></div><div class="l">Kalimas</div><div class="ur">کلمے</div></div>
+    <div data-go="ramadan"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/><path d="M17 3v4M15 5h4"/></svg></div><div class="l">Ramadan</div><div class="ur">رمضان</div></div>
+    <div data-go="books"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z"/></svg></div><div class="l">Books</div><div class="ur">کتب</div></div>
+  </div>
+  <div class="morechips">
+    <span data-go="tasbeeh">Tasbeeh <i class="ur">تسبیح</i></span>
+    <span data-go="durood">Durood Sharif <i class="ur">درود</i></span>
+    <span data-go="hajj">Hajj &amp; Umrah <i class="ur">حج</i></span>
+    <span data-go="rahnumai">Rahnumai <i class="ur">رہنمائی</i></span>
+    <span data-go="qa">Q &amp; A <i class="ur">سوال جواب</i></span>
+    <span data-go="qibla">Qibla · Zakat <i class="ur">قبلہ</i></span>
+  </div>
+
+  <!-- Daily Islamic Image: auto-made on open -->
+  <div class="sec"><h3>Daily Islamic Image</h3><span class="ur">آج کی اسلامی تصویر</span></div>
+  <div class="card dicard" id="diHomeCard">
+    <div class="hd"><div><b>Ready for today</b> <span class="pill g" id="diAutoPill">Auto</span></div><span class="pill" id="diTypePill">Ayat</span></div>
+    <div class="dimg" id="homeDI" role="img" aria-label="Daily Islamic image"></div>
+    <div class="ft">
+      <button class="btn p" id="diHomeShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+      <button class="btn" id="diHomeSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Save</button>
+      <button class="btn" id="diHomeExpand" style="flex:.55" data-go="dailyimg" aria-label="Expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+    </div>
   </div>
 
   <!-- Newsfeed -->
-  <div class="sec-head">Newsfeed</div>
+  <div class="sec"><h3>Newsfeed</h3><span class="ur">آج کا پیغام</span></div>
   <div id="newsfeed">
-    <div class="nf-card"><span class="nic">🌙</span><div class="nf-body"><div class="nt">Aaj ki naseehat</div><div class="nd" id="naseehatTxt">Namaz deen ka sutoon hai — waqt par ada karein. <span class="ur">نماز دین کا ستون ہے۔</span></div></div><button class="tool-btn nf-share" data-nf="naseehat" title="Share">📤</button></div>
-    <div class="nf-card"><span class="nic">📖</span><div class="nf-body"><div class="nt">Aaj ki Ayat</div><div class="nd" id="ayatTxt"></div></div><button class="tool-btn nf-share" data-nf="ayat" title="Share">📤</button></div>
-    <div class="nf-card"><span class="nic">🤲</span><div class="nf-body"><div class="nt">Dua ki qubooliyat ka waqt</div><div class="nd" id="duaTimeTxt"></div></div><button class="tool-btn nf-share" data-nf="duatime" title="Share">📤</button></div>
+    <div class="card"><div class="nf"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></div><div class="b">
+      <div class="ttl"><b>Aaj ki Naseehat</b><span class="pill o">Naseehat</span></div>
+      <div class="nd" id="naseehatTxt">Namaz deen ka sutoon hai — waqt par ada karein. <span class="ur">نماز دین کا ستون ہے۔</span></div>
+      <div class="meta"><span class="pill">Daily · 1 min</span><div class="acts"><button class="bmk" data-bmk-nf="naseehat" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button><button class="sh nf-share" data-nf="naseehat" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></div></div></div>
+    <div class="card"><div class="nf"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 013 3v14a2 2 0 00-2-2H2zM22 4h-7a3 3 0 00-3 3v14a2 2 0 012-2h8z"/></svg></div><div class="b">
+      <div class="ttl"><b>Aaj ki Ayat</b><span class="pill g">Quran</span></div>
+      <div class="nd" id="ayatTxt"></div>
+      <div class="meta"><span class="pill">Quran</span><div class="acts"><button class="bmk" data-bmk-nf="ayat" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button><button class="sh nf-share" data-nf="ayat" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></div></div></div>
+    <div class="card daily"><div class="nf"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/></svg></div><div class="b">
+      <div class="ttl"><b>Hadith of the Day</b><span class="pill g" id="dailyHadithRef"></span></div>
+      <div class="ar" id="dailyHadithAr"></div>
+      <div id="dailyHadithEn" style="font-size:.9em;margin-top:4px"></div>
+      <div class="ur" id="dailyHadithUr"></div>
+      <div class="meta"><span class="pill">Hadees</span><div class="acts"><button class="bmk" data-bmk-nf="hadith" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button><button class="sh" id="shareHadithBtn" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></div></div></div>
+    <div class="card daily"><div class="nf"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11V5a2 2 0 014 0v6M11 10V4a2 2 0 014 0v7M15 11V7a2 2 0 014 0v7a7 7 0 01-14 0v-3a2 2 0 014 0"/></svg></div><div class="b">
+      <div class="ttl"><b>Dua of the Day</b><span class="pill g">Masnoon</span></div>
+      <div class="ar" id="dailyDuaAr"></div>
+      <div class="tr" id="dailyDuaTr"></div>
+      <div id="dailyDuaEn" style="font-size:.9em"></div>
+      <div class="ur" id="dailyDuaUr"></div>
+      <div class="meta"><span class="pill">Masnoon Dua</span><div class="acts"><button class="bmk" data-bmk-nf="dua" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button><button class="sh" id="shareDuaBtn" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></div></div></div>
+    <div class="card"><div class="nf"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="b">
+      <div class="ttl"><b>Dua ki qubooliyat ka waqt</b><span class="pill o">Daily</span></div>
+      <div class="nd" id="duaTimeTxt"></div>
+      <div class="meta"><span class="pill">Dua</span><div class="acts"><button class="sh nf-share" data-nf="duatime" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></div></div></div>
   </div>
 
-  <div class="card" id="continueCard" style="display:none; border:2px solid var(--gold);">
+  <div class="card" id="continueCard" style="display:none; border:1px solid var(--gold2);">
     <div class="label">Continue Reading • <span class="ur">جاری رکھیں</span></div>
     <div style="font-weight:700" id="continueTxt"></div>
-    <button class="btn" id="continueBtn" style="margin-top:8px">📖 Continue</button>
+    <button class="btn p" id="continueBtn" style="margin-top:8px">📖 Continue</button>
   </div>
-  <div class="card" data-go="dailyimg" style="border:2px solid var(--gold); cursor:pointer; text-align:center">
-    <div style="font-weight:700">🖼️ <span class="ur">آج کی اسلامی تصویر تیار ہے</span></div>
-    <div class="note" style="margin-top:4px">Rozana nayi Ayat / Hadith / Dua wali khubsurat tasveer — dekhein aur share karein</div>
+
+  <div class="sec"><h3>Daily Checklist</h3><span class="ur">روزانہ معمولات</span></div>
+  <div class="card chkcard">
+    <div class="row" style="justify-content:space-between"><div><b style="font-size:22px;color:var(--em)" id="chkPts">0</b><span class="muted"> / 130 points · <span id="chkCount">0/7</span></span></div><span class="pill g" id="chkStreak">Streak</span></div>
+    <div class="progress"><div id="chkBar"></div></div>
+    <div id="chkList"></div>
   </div>
-  <div class="card">
-    <h3>📚 Islamic Books • <span class="ur">اسلامی کتابیں</span></h3>
+
+  <div class="sec"><h3>Six Kalimas &amp; Iman</h3><span class="ur">چھ کلمے اور ایمان</span></div>
+  <div class="card kal" id="homeKalima"></div>
+
+  <div class="card bookhome">
     <div class="book-card">
       <div class="book-cover" aria-label="Book cover">
         <div class="bc-orn">☪️</div>
-        <div class="bc-title ur">تحفظِ عقیدۂ ختمِ نبوت<br>اور فتنۂ قادیانیت</div>
+        <div class="bc-title ur">تحفظِ عقیدۂ ختمِ نبوت<br>اور فتنۂ قادیانیت</div>
         <div class="bc-author">ڈاکٹر محمد آصف امین عطاری</div>
       </div>
       <div class="book-info">
-        <h4>Tahaffuz-e-Aqeeda-e-Khatm-e-Nabuwat aur Fitna-e-Qadiyaniat</h4>
-        <div class="ur" style="color:var(--muted);font-size:.85em">ڈاکٹر محمد آصف امین عطاری</div>
+        <div class="ur" style="font-size:12.5px;color:var(--muted)">راہِ نور ایپ میں پڑھیں کتاب</div>
+        <div class="nk" style="font-size:15px;color:var(--gold);font-weight:700">التحفظ لعقيدة ختم النبوة والرد لفتنتہ القاديانيتہ</div>
+        <div class="nk" style="font-size:12.5px">(تحفظِ عقیدۂ ختمِ نبوت اور فتنۂ قادیانیت کا رد)</div>
+        <div class="nk" style="font-size:12.5px;color:var(--muted)">مصنف: ڈاکٹر محمد آصف امین عطاری</div>
         <div style="margin-top:6px"><span class="badge pdf">PDF</span><span class="badge">516 pages</span><span class="badge">اردو</span></div>
-        <div class="book-desc">Khatm-e-Nabuwat ke aqeede ki hifazat aur Qadiyaniat ke fitne ka ilmi radd — Ahle Sunnat nuqta-e-nazar se.</div>
         <div class="btn-row">
-          <button class="btn" id="homeReadBook">📖 Read Book</button>
-          <button class="btn gold" id="homeContinueBook" style="display:none">▶️ Continue Reading</button>
+          <button class="btn p" id="homeReadBook">📖 Read the book</button>
+          <button class="btn gold" id="homeContinueBook" style="display:none">▶️ Continue</button>
         </div>
       </div>
     </div>
   </div>
-  <div class="card daily">
-    <div class="label">📜 Hadith of the Day • <span class="ur">آج کی حدیث</span></div>
-    <div class="ar" id="dailyHadithAr" style="font-size:1.15em"></div>
-    <div id="dailyHadithEn" style="font-size:.9em; margin-top:4px"></div>
-    <div class="ur" id="dailyHadithUr" style="margin-top:6px;line-height:2"></div>
-    <div class="note" id="dailyHadithRef"></div>
-    <div style="margin-top:8px"><button class="tool-btn" id="shareHadithBtn">📤 Share <span class="ur">شیئر کریں</span></button></div>
-  </div>
-  <div class="card daily">
-    <div class="label">🤲 Dua of the Day • <span class="ur">آج کی دعا</span></div>
-    <div class="ar" id="dailyDuaAr" style="font-size:1.15em"></div>
-    <div class="tr" id="dailyDuaTr" style="font-style:italic; color:var(--muted); margin:3px 0"></div>
-    <div id="dailyDuaEn" style="font-size:.9em"></div>
-    <div class="ur" id="dailyDuaUr" style="margin-top:6px;line-height:2"></div>
-    <div style="margin-top:8px"><button class="tool-btn" id="shareDuaBtn">📤 Share <span class="ur">شیئر کریں</span></button></div>
-  </div>
-  <div class="card">
-    <h3>✅ Daily Checklist • <span class="ur">روزانہ چیک لسٹ</span></h3>
-    <div><span id="chkCount">0/7</span> • <span class="pts"><span id="chkPts">0</span> pts</span></div>
-    <div class="progress"><div id="chkBar"></div></div>
-    <div id="chkList"></div>
-  </div>
+  <div class="footer">Rah-e-Noor v3.0 · Developed by Dr Asif · Jilan Apps Official<br><span class="ur">ڈاکٹر آصف · جیلان ایپس آفیشل</span></div>
 </section>
 
 <!-- ================= PAGE: DUAS ================= -->
@@ -653,16 +685,6 @@ body.dark nav button.on{color:#f06292;}
     <div class="label" style="margin-top:8px">Fasting Checklist • <span class="ur">روزے کی چیک لسٹ</span></div>
     <div id="ramadanChk"></div>
   </div>
-  <div class="card" id="sec-hijrical">
-    <h3>📅 Hijri Calendar • <span class="ur">ہجری کیلنڈر</span></h3>
-    <div class="note">Dates may vary by moon sighting in your area. <span class="ur">آپ کے علاقے میں چاند نظر آنے پر تاریخ میں فرق ہو سکتا ہے۔</span></div>
-    <div class="btn-row" style="justify-content:center;align-items:center;margin-top:6px">
-      <button class="tool-btn" id="hcPrev">‹ Prev</button>
-      <b id="hcTitle" style="min-width:170px;text-align:center"></b>
-      <button class="tool-btn" id="hcNext">Next ›</button>
-    </div>
-    <div class="hcal" id="hcGrid"></div>
-  </div>
   <div class="card" id="sec-qibla">
     <h3>🧭 Qibla Direction • <span class="ur">قبلہ</span></h3>
     <div id="dial"><div id="needle"><div class="n"></div><div class="s"></div></div></div>
@@ -758,6 +780,27 @@ body.dark nav button.on{color:#f06292;}
   </div>
   <div id="rdrBody"></div>
 </div>
+
+<!-- ================= PAGE: CALENDAR (v3.0) ================= -->
+<section class="page" id="pg-cal">
+  <div class="card" id="sec-hijrical">
+    <h3>📅 Hijri Calendar • <span class="ur">ہجری کیلنڈر</span></h3>
+    <div class="note">Dates may vary by moon sighting in your area. <span class="ur">آپ کے علاقے میں چاند نظر آنے پر تاریخ میں فرق ہو سکتا ہے۔</span></div>
+    <div class="btn-row" style="justify-content:center;align-items:center;margin-top:6px">
+      <button class="tool-btn" id="hcPrev">‹ Prev</button>
+      <b id="hcTitle" style="min-width:170px;text-align:center"></b>
+      <button class="tool-btn" id="hcNext">Next ›</button>
+    </div>
+    <div class="hcal" id="hcGrid"></div>
+  </div>
+  <div class="card">
+    <div class="label">Hijri date (Pakistan sighting) • <span class="ur">ہجری تاریخ</span></div>
+    <div class="hadj" id="hijriAdjRow2"><button data-adj="-1">−1</button><button data-adj="0">0</button><button data-adj="1">+1</button></div>
+    <div class="note">Default: Pakistan ruet-e-hilal. Chand ke hisab se ±1 din adjust karein. <span class="ur">پاکستان میں چاند کے مطابق</span></div>
+  </div>
+  <div class="sec"><h3>Upcoming</h3><span class="ur">آنے والے ایام</span></div>
+  <div class="card" id="hcUpcoming" style="padding:4px 16px"></div>
+</section>
 
 <!-- ================= PAGE: QURAN ================= -->
 <section class="page" id="pg-quran">
@@ -856,14 +899,69 @@ body.dark nav button.on{color:#f06292;}
   </div>
 </section>
 
-<!-- ================= BOTTOM NAV (v2.5) ================= -->
+<!-- ================= BOTTOM NAV (v3.0) ================= -->
 <nav id="mainNav">
-  <button class="on" data-pg="pg-home"><span class="ic">📿</span>Rohani<span class="ur"><br>روحانی</span></button>
-
-  <button data-pg="pg-more" data-scroll="sec-qibla"><span class="ic">🧭</span>Qibla<span class="ur"><br>قبلہ</span></button>
-  <button id="silentNavBtn"><span class="ic">🔇</span>Silent<span class="ur"><br>خاموش</span></button>
-  <button id="calNavBtn"><span class="ic">📅</span>Calendar<span class="ur"><br>کیلنڈر</span></button>
+  <button class="on" data-pg="pg-home"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V11a7 7 0 0114 0v10M12 4V2M9 21v-5a3 3 0 016 0v5"/></svg></span>Rohani</button>
+  <button data-pg="pg-more" data-scroll="sec-qibla"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg></span>Qibla</button>
+  <button id="silentNavBtn"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.7 21a2 2 0 01-3.4 0M18.6 13A17 17 0 0118 8M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.3-5M2 2l20 20"/></svg></span>Silent</button>
+  <button id="calNavBtn" data-pg="pg-cal"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>Calendar</button>
+  <button class="th" id="themeNavBtn" aria-label="Theme"><span id="themeIco"></span></button>
 </nav>
+
+<!-- v3.0 sheets -->
+<div class="sheet-ov" id="locSheet">
+  <div class="sheet" role="dialog" aria-label="Location">
+    <div class="grab"></div>
+    <div class="row" style="justify-content:space-between"><div><b style="font-size:19px">Location</b><div class="ur" style="font-size:14px;color:var(--muted);line-height:1.6">اپنا گاؤں / شہر منتخب کریں</div></div><button class="ibtn" data-close="locSheet" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="btn p" id="locGpsBtn" style="width:100%;margin:12px 0 10px;height:46px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my GPS location (exact)</button>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="locSearch" type="search" placeholder="Search village / city… گاؤں یا شہر" autocomplete="off"><span class="muted" style="font-size:11px;white-space:nowrap">villages too</span></div>
+    <div id="locResults"></div>
+    <div class="lbl">Saved locations</div>
+    <div id="locSaved"></div>
+    <div class="res-i" id="locManualRow" style="border:0;cursor:pointer"><span class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span><div style="flex:1"><b>Pin / enter lat-lng</b><div>If your village is not in the list</div></div></div>
+    <div id="locManual" style="display:none" class="row" >
+      <input id="locLat" type="number" step="any" placeholder="Latitude e.g. 29.8542" style="flex:1">
+      <input id="locLon" type="number" step="any" placeholder="Longitude e.g. 71.5374" style="flex:1">
+      <button class="btn p" id="locManualGo">Set</button>
+    </div>
+    <div class="infobar">Prayer times always use your exact GPS point — the name is only for display. <span class="ur">اوقات آپ کے اصل مقام سے</span></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="azanSheet">
+  <div class="sheet" role="dialog" aria-label="Azan">
+    <div class="grab"></div>
+    <div class="row" style="justify-content:space-between"><div><b style="font-size:19px">Azan</b><div class="ur" style="font-size:14px;color:var(--muted);line-height:1.6">نماز کے وقت اذان</div></div><button class="ibtn" data-close="azanSheet" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="azanToggles"></div>
+    <div id="azanPerm"></div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn" id="azanTestBtn" style="flex:1">▶ Listen / سنیں</button><button class="btn p" id="azanStopBtn" style="flex:1">■ Stop</button></div>
+    <div class="infobar" id="azanNote">Same azan for all 5 prayers. App band ho tab bhi waqt par azan aayegi (Android app). <span class="ur">ایپ بند ہو تب بھی اذان</span></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="silentSheet">
+  <div class="sheet" role="dialog" aria-label="Silent mode">
+    <div class="grab"></div>
+    <div class="row" style="justify-content:space-between"><div><b style="font-size:19px">Silent Mode</b><div class="ur" style="font-size:14px;color:var(--muted);line-height:1.6">نماز کے وقت فون خاموش</div></div><button class="ibtn" data-close="silentSheet" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="opt"><div class="b"><b>Auto-silent during prayer</b><div>Phone goes silent at each prayer time</div><div class="ur">ہر نماز پر خود بخود خاموش</div></div><button class="tg" id="silentTg" aria-label="Auto silent"></button></div>
+    <div class="opt" style="display:block"><div class="b"><b>Silent duration</b><div>After this, ringer comes back</div></div>
+      <div class="durs" id="silentDurs"><span data-d="15">15 min</span><span data-d="25">25 min</span><span data-d="35">35 min</span><span data-d="45">45 min</span></div></div>
+    <div class="opt" style="border:0"><div class="b"><b>Auto-restore sound</b><div id="silentRestoreTxt">Works even if the app is closed (Android app)</div><div class="ur">ایپ بند ہو تب بھی آواز واپس</div></div></div>
+    <div id="silentPerm"></div>
+    <div class="row" style="gap:8px;margin-top:16px"><button class="btn" data-close="silentSheet" style="flex:1">Close</button><button class="btn p" id="silentNowBtn" style="flex:2">Silent now</button></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="shareSheet">
+  <div class="sheet" role="dialog" aria-label="Share prayer times" style="max-height:92vh;overflow:auto">
+    <div class="grab"></div>
+    <div class="row" style="justify-content:space-between"><div><b style="font-size:19px" id="shareSheetTitle">Share Prayer Times</b><div class="ur" style="font-size:14px;color:var(--muted);line-height:1.6">اوقاتِ نماز شیئر کریں</div></div><button class="ibtn" data-close="shareSheet" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <canvas id="shareCanvas" width="1080" height="1920" style="width:100%;max-width:300px;display:block;margin:10px auto;border-radius:12px;box-shadow:var(--shadow)"></canvas>
+    <div class="lbl">Text sent with the image</div>
+    <div class="waprev">Rah-e-Noor app free download karein 👇<br><a>https://play.google.com/store/apps/details?id=com.jilanapps.rahenoor</a></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn p" id="shareCardGo" style="flex:2;height:46px">Share</button><button class="btn" id="shareCardSave" style="flex:1;height:46px">Save</button></div>
+  </div>
+</div>
 
 <!-- v2.25: Floating settings gear FAB PERMANENTLY REMOVED (Dr Asif: "setting wala button nishan mita do").
      Theme sirf header ke "🎨 Change Theme" button se khulta hai. Neeche ka guard kisi stale/cached copy se
@@ -929,10 +1027,11 @@ body.dark nav button.on{color:#f06292;}
     <div class="btn-row" style="margin-top:12px"><button class="btn" id="silentClose" style="flex:1">← Band karein</button></div>
   </div>
 </div>
+<script src="js/rn-data.js"></script>
 <script src="book-toc.js"></script>
 <script>
 /* ================= App Update Checker ================= */
-const APP_VERSION='2.5';
+const APP_VERSION='3.0';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now());
@@ -977,7 +1076,7 @@ function tick(){
     gl.textContent='GMT: '+off.toFixed(1)+', Height: '+(window._elevTxt||'—');
   }
 }
-tick(); setInterval(tick,1000);
+tick(); setInterval(()=>tick(),1000);
 
 /* ================= Prayer Times ================= */
 const FALLBACK={Fajr:'04:52',Sunrise:'06:10',Dhuhr:'12:00',Asr:'16:11',Maghrib:'17:50',Isha:'19:08'};
@@ -1195,7 +1294,7 @@ function updateRing(){
     if(window._lastMin!==minKey){window._lastMin=minKey;renderPrayerRows();}
   }catch(e){}
 }
-setInterval(updateRing,1000);
+setInterval(()=>updateRing(),1000);
 function otherTimesRows(){
   const f=toDate(PT.Fajr), sr=toDate(PT.Sunrise), dh=toDate(PT.Dhuhr), mg=toDate(PT.Maghrib);
   const ishraq=new Date(sr.getTime()+15*6e4);
@@ -1252,7 +1351,7 @@ $('pillFard').onclick=()=>{$('pillFard').classList.add('on');$('pillOther').clas
   $('otherCard').style.display='none';};
 $('pillOther').onclick=()=>{$('pillOther').classList.add('on');$('pillFard').classList.remove('on');
   $('otherCard').style.display='block';renderPrayerRows();};
-loadPrayers(); setInterval(loadPrayers,30*60*1000);
+/* v3.0: first load + refresh are done by js/v3.js (location module) */
 
 /* ================= Daily Checklist ================= */
 const CHK=[['fajr','Fajr','نماز فجر',20],['dhuhr','Dhuhr','نماز ظہر',20],['asr','Asr','نماز عصر',20],
@@ -2394,8 +2493,8 @@ function evalSilent(){
     Android.setSilentMode(inWin);
   }catch(e){}
 }
-setInterval(evalSilent,30000);
-setTimeout(evalSilent,8000);
+setInterval(()=>evalSilent(),30000);
+setTimeout(()=>evalSilent(),8000);
 $('silentNavBtn').onclick=()=>{const t=$('silentToggle');if(t)t.checked=!!store.get('silentAtPrayer',false);openDlg('silentDlg');};
 $('silentClose').onclick=()=>closeDlg('silentDlg');
 $('silentToggle').onchange=e=>{store.set('silentAtPrayer',!!e.target.checked);toast(e.target.checked?'🔇 Namaz ke auqat me silent ON':'🔇 Silent mode OFF');evalSilent();};
@@ -2957,5 +3056,6 @@ function initDailyImage(){
 
 refreshBookUI();
 </script>
+<script src="js/v3.js"></script>
 </body>
 </html>
