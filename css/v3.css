@@ -364,3 +364,33 @@ body.dark #tapBtn{background:radial-gradient(circle at 35% 30%,#8a62c8,#3a2163)}
 .rani .note{font-size:11px;margin-top:0}
 body.sub .hero{display:none}
 body.sub #rnHeader .appbar{padding-bottom:6px}
+
+/* v3.0.1 */
+#pg-qibla{--acc:#1f6f78}
+body.dark #pg-qibla{--acc:#4cc3cf}
+.pghead{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 10px;gap:8px}
+.pghead h2{margin:0;font-size:19px;font-weight:800;color:var(--acc)}
+.pghead .ur{font-size:15px;color:var(--muted);line-height:1.7}
+.rn-bookbar{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--gold2);background:linear-gradient(135deg,#0f5a44,#0b3f30);color:#fff;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 6px 18px rgba(15,90,68,.22)}
+.rn-bookbar .bb-ico{font-size:22px;flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#c99a3a,#e8c66f)}
+.rn-bookbar .bb-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rn-bookbar .bb-txt b{font-size:14.5px;font-weight:800;color:#fff}
+.rn-bookbar .bb-txt .ur{font-size:12.5px;color:#f0d48a;line-height:1.9}
+.rn-bookbar .bb-go{font-size:26px;color:#f0d48a;font-weight:800}
+.rn-bookbar.big{padding:16px 18px;margin-top:-2px;border-width:2px;background:linear-gradient(135deg,#b8892a,#e2bd62 45%,#b8892a)}
+.rn-bookbar.big .bb-ico{background:#0f5a44;width:48px;height:48px;font-size:25px}
+.rn-bookbar.big .bb-txt b{font-size:17px;color:#1f1604}
+.rn-bookbar.big .bb-txt .ur{color:#0b3f30;font-size:13.5px}
+.rn-bookbar.big .bb-go{color:#0b3f30}
+.rn-bookbar:active{transform:scale(.985)}
+body.dark .rn-bookbar{background:linear-gradient(135deg,#14503e,#0d2f25)}
+body.dark .rn-bookbar.big{background:linear-gradient(135deg,#a67a22,#e2bd62 45%,#a67a22)}
+.pgend{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:12px 14px;border-radius:14px;border-left:4px solid var(--acc);background:var(--surface)}
+.pgend .pe-ico{font-size:20px}
+.pgend b{display:block;font-size:13px;color:var(--acc);font-weight:800}
+.pgend .ur{font-size:12.5px;color:var(--muted);line-height:1.8}
+.footer.mini{padding:10px 16px 6px;font-size:10.5px;opacity:.85}
+.footer .ft-wa{display:inline-block;margin-top:4px;color:var(--muted);font-size:10.5px;text-decoration:none}
+.qtips .qt{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.qtips .qt:last-child{border-bottom:0}
+.qtips .qt .ur{color:var(--muted);font-size:12px}

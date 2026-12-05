@@ -2,7 +2,7 @@
    Caches the core files so the app opens without internet.
    Only SAME-ORIGIN GET requests are handled; every external API (prayer times,
    OpenStreetMap location, Quran audio …) always goes straight to the network. */
-const CACHE='rahenoor-v3-0';
+const CACHE='rahenoor-v3-0-1';
 const SHELL=[
   './','./index.html','./book-toc.js','./manifest.json',
   './privacy-policy.html','./icon-192.png','./icon-512.png',
