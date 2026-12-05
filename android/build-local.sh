@@ -16,7 +16,7 @@ echo "== stage web assets"
 W="$B/assets/www"; mkdir -p "$W/data"
 cd "$REPO"
 cp index.html book-toc.js manifest.json privacy-policy.html sw.js version.json icon-192.png icon-512.png "$W/"
-cp -r css fonts js books "$W/"; cp -r data/js "$W/data/"
+cp -r css fonts js books img "$W/"; cp -r data/js "$W/data/"
 if [ "$VARIANT" = play ]; then
 python3 - "$W/index.html" <<'PY'
 import sys

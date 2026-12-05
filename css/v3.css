@@ -394,3 +394,11 @@ body.dark .rn-bookbar.big{background:linear-gradient(135deg,#a67a22,#e2bd62 45%,
 .qtips .qt{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--border)}
 .qtips .qt:last-child{border-bottom:0}
 .qtips .qt .ur{color:var(--muted);font-size:12px}
+
+/* v3.0.2 */
+.hero.haramain{background:linear-gradient(180deg,rgba(6,40,30,.62) 0%,rgba(8,52,39,.30) 42%,rgba(6,38,29,.78) 100%),url("../img/hero-haramain.webp") center 38%/cover no-repeat,#0a3a2c}
+body.dark .hero.haramain{background:linear-gradient(180deg,rgba(3,22,17,.70) 0%,rgba(5,32,25,.42) 42%,rgba(3,20,15,.85) 100%),url("../img/hero-haramain.webp") center 38%/cover no-repeat,#081f19}
+.hero.haramain:before{opacity:.5}
+.hero.haramain .loc,.hero.haramain .dates,.hero.haramain .nextinfo,.hero.haramain .ring .in{text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.hero.haramain .chip{background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
+#mainNav .nur{display:none}
