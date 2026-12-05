@@ -92,6 +92,8 @@ public class MainActivity extends Activity {
         ws.setUseWideViewPort(true);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
         ws.setGeolocationEnabled(true);
+        // Identify the app to OpenStreetMap Nominatim (usage policy: valid User-Agent)
+        try { ws.setUserAgentString(ws.getUserAgentString() + " RahENoor/3.0 (com.jilanapps.rahenoor)"); } catch (Exception e) {}
         wv.addJavascriptInterface(new JsBridge(), "Android");
         wv.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {

@@ -505,6 +505,7 @@ body.dark nav button.on{color:#f06292;}
     <span data-go="rahnumai">Rahnumai <i class="ur">رہنمائی</i></span>
     <span data-go="qa">Q &amp; A <i class="ur">سوال جواب</i></span>
     <span data-go="qibla">Qibla · Zakat <i class="ur">قبلہ</i></span>
+    <span data-go="saved">Saved <i class="ur">محفوظ</i></span>
   </div>
 
   <!-- Daily Islamic Image: auto-made on open -->
@@ -602,7 +603,7 @@ body.dark nav button.on{color:#f06292;}
   <div class="card" style="text-align:center">
     <h3>🖼️ Daily Islamic Image • <span class="ur">روزانہ تصویر</span></h3>
     <div><span class="di-badge" id="diBadge">✨ <span class="ur">آج کی تصویر</span> • Aaj ki tasveer</span></div>
-    <canvas id="diCanvas" width="1080" height="1080"></canvas>
+    <canvas id="diCanvas" width="1080" height="1350"></canvas>
     <div class="note" id="diCaption"></div>
     <div class="btn-row" style="justify-content:center;margin-top:10px">
       <button class="btn gold" id="diNew">🔄 <span class="ur">نئی تصویر</span></button>
@@ -770,17 +771,6 @@ body.dark nav button.on{color:#f06292;}
     </div>
   </div>
 </section>
-</main>
-
-<!-- ================= READER OVERLAY ================= -->
-<div id="readerOv">
-  <div class="rdr-head">
-    <button class="bk" id="rdrBack">← Back <span class="ur">واپس</span></button>
-    <div class="tt" id="rdrTitle"></div>
-  </div>
-  <div id="rdrBody"></div>
-</div>
-
 <!-- ================= PAGE: CALENDAR (v3.0) ================= -->
 <section class="page" id="pg-cal">
   <div class="card" id="sec-hijrical">
@@ -898,6 +888,17 @@ body.dark nav button.on{color:#f06292;}
     </div>
   </div>
 </section>
+
+</main>
+
+<!-- ================= READER OVERLAY ================= -->
+<div id="readerOv">
+  <div class="rdr-head">
+    <button class="bk" id="rdrBack">← Back <span class="ur">واپس</span></button>
+    <div class="tt" id="rdrTitle"></div>
+  </div>
+  <div id="rdrBody"></div>
+</div>
 
 <!-- ================= BOTTOM NAV (v3.0) ================= -->
 <nav id="mainNav">
@@ -1766,7 +1767,7 @@ async function openSurah(n){
     }catch(e){}
     if(local&&local.ayahs){
       const meta=(surahListCache||[]).find(s=>s.number===n)||{};
-      surahCache[n]={meta:{englishName:meta.englishName||('Surah '+n),name:meta.name||'',
+      surahCache[n]={meta:{number:n,englishName:meta.englishName||('Surah '+n),name:meta.name||'',
         englishNameTranslation:meta.englishNameTranslation||'',numberOfAyahs:local.ayahs.length,
         revelationType:meta.revelationType||''},
         ayahs:local.ayahs,offline:true};
@@ -3056,6 +3057,7 @@ function initDailyImage(){
 
 refreshBookUI();
 </script>
+<script src="js/di-bg.js"></script>
 <script src="js/v3.js"></script>
 </body>
 </html>
