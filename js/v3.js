@@ -665,11 +665,18 @@ W.renderLib=function(qq){qq=(qq||'').toLowerCase();
 };
 safe(function(){W.renderLib('');$('libSearch').oninput=function(e){W.renderLib(e.target.value);};});
 
+/* ---------------- hero only on the home page (sub pages as in the mockup) ---------------- */
+function syncHero(){var h=$('pg-home');D.body.classList.toggle('sub',!!h&&!h.classList.contains('active'));}
+var _oldGoPage=W.goPage;W.goPage=function(pg){_oldGoPage(pg);syncHero();};
+$('mainNav').addEventListener('click',function(){setTimeout(syncHero,0);});
+W.addEventListener('popstate',function(){setTimeout(syncHero,0);});
+
 /* ---------------- after times load ---------------- */
 function afterTimes(){W.renderPrayers();schedule();renderAzanWarn();}
 
 /* ---------------- boot ---------------- */
 safe(themeIcon);
+safe(syncHero);
 safe(W.renderChk);
 safe(renderKal);
 safe(paintBm);

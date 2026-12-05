@@ -362,3 +362,5 @@ body.dark #tapBtn{background:radial-gradient(circle at 35% 30%,#8a62c8,#3a2163)}
 .book .ps .tool-btn{min-height:30px;padding:4px 10px;font-size:12px}
 .book.tappable{display:block}
 .rani .note{font-size:11px;margin-top:0}
+body.sub .hero{display:none}
+body.sub #rnHeader .appbar{padding-bottom:6px}
