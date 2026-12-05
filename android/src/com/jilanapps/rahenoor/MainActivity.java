@@ -36,14 +36,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.initialization.InitializationStatus;
-import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -56,7 +48,7 @@ public class MainActivity extends Activity {
     private static final String VERSION_URL = "https://jilanapps.github.io/rah-e-noor/version.json";
     private static final String APK_URL = "https://jilanapps.github.io/rah-e-noor/rah-e-noor.apk";
     private WebView wv;
-    private AdView adView; // AdMob anchored adaptive banner (bottom, own container)
+    private View adView; // Play build only: AdMob banner (bottom, own container); null in sideload build
     private static final String ADMOB_APP_ID = "ca-app-pub-7599547864631357~8548669231"; // manifest meta-data
     private static final String ADMOB_BANNER_ID = "ca-app-pub-7599547864631357/4806444359"; // real banner ad unit
     private AudioManager audioManager;
@@ -162,56 +154,20 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
         root.addView(wv, wvParams);
         if (PLAY_BUILD) { // ads only in the Google Play build
-        adView = new AdView(this);
-        adView.setVisibility(View.GONE); // shown only after an ad actually loads
+        adView = AdsHelper.create(this, ADMOB_BANNER_ID);
+        if (adView != null) {
         LinearLayout.LayoutParams adParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         adParams.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
         root.addView(adView, adParams);
         }
+        }
         setContentView(root);
         // Offline-first: the app is bundled inside the APK and works without internet.
         // Prayer times use the built-in calculator offline; live times load when online.
         wv.loadUrl(HOME_URL);
         if (!PLAY_BUILD && isOnline()) checkForUpdate();
-        if (PLAY_BUILD) initAdMobBanner();
-    }
-
-    // ---- AdMob anchored adaptive banner (Google Mobile Ads SDK) ----
-    // The banner stays hidden until an ad actually loads, so the app behaves
-    // exactly as before when ads are unavailable (offline / load failure).
-    private void initAdMobBanner() {
-        try {
-            MobileAds.initialize(this, new OnInitializationCompleteListener() {
-                @Override public void onInitializationComplete(InitializationStatus status) {}
-            });
-            adView.setAdUnitId(ADMOB_BANNER_ID);
-            adView.setAdSize(getAdaptiveAdSize());
-            adView.setAdListener(new AdListener() {
-                @Override public void onAdLoaded() {
-                    runOnUiThread(new Runnable() { public void run() {
-                        try { if (adView != null) adView.setVisibility(View.VISIBLE); }
-                        catch (Exception e) {}
-                    }});
-                }
-                @Override public void onAdFailedToLoad(LoadAdError error) {
-                    // keep hidden — never break the app because of ads
-                }
-            });
-            adView.loadAd(new AdRequest.Builder().build());
-        } catch (Exception e) { /* ads must never break the app */ }
-    }
-
-    private AdSize getAdaptiveAdSize() {
-        try {
-            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-            int adWidth = (int) (dm.widthPixels / dm.density);
-            if (adWidth <= 0) adWidth = 320;
-            return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, adWidth);
-        } catch (Exception e) {
-            return AdSize.BANNER;
-        }
     }
 
     @Override public void onRequestPermissionsResult(int rc, String[] perms, int[] res) {
@@ -225,13 +181,13 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        try { if (adView != null) adView.pause(); } catch (Exception e) {}
+        try { AdsHelper.pause(adView); } catch (Exception e) {}
         super.onPause();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        try { if (adView != null) adView.resume(); } catch (Exception e) {}
+        try { AdsHelper.resume(adView); } catch (Exception e) {}
     }
 
     private class JsBridge {
@@ -483,7 +439,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        try { if (adView != null) adView.destroy(); } catch (Exception e) {}
+        try { AdsHelper.destroy(adView); } catch (Exception e) {}
         try { if (wv != null) wv.destroy(); } catch (Exception e) {}
         super.onDestroy();
     }
