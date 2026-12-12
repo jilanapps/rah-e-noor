@@ -402,3 +402,92 @@ body.dark .hero.haramain{background:linear-gradient(180deg,rgba(3,22,17,.70) 0%,
 .hero.haramain .loc,.hero.haramain .dates,.hero.haramain .nextinfo,.hero.haramain .ring .in{text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .hero.haramain .chip{background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
 #mainNav .nur{display:none}
+
+/* v3.0.4 Rozana Tilawat grid */
+.til-head{margin:12px 2px 8px;font-size:15px;color:var(--em)}
+.til-head .ur{font-size:16px;margin-inline-start:6px}
+.til-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.til-card{position:relative;background:var(--em);color:var(--on-em);border-radius:14px;min-height:108px;padding:30px 8px 10px;text-align:center;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.til-card:active{transform:scale(.97)}
+.til-card .til-u{font-family:Nast,Naskh,serif;font-size:19px;line-height:1.9;direction:rtl}
+.til-card .til-e{font-size:11.5px;opacity:.85;margin-top:2px}
+.til-fav{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--on-em);opacity:.9;padding:4px;cursor:pointer;line-height:0}
+.til-fav.on{color:var(--gold);opacity:1}
+.til-blk .til-bt{text-align:center;font-weight:700;color:var(--em);font-size:16px;margin-bottom:4px}
+/* v3.0.4 — Allah ka Wali banne ka tareeqa section + side menu */
+.wali-head{background:var(--em);color:var(--on-em,#fff);border-radius:18px;padding:14px 12px;margin:4px 0 6px;text-align:center;box-shadow:var(--shadow)}
+.wali-head h2{margin:0;font-size:22px;line-height:2;font-weight:700}
+.wali-gh{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:16px 2px 8px;color:var(--em)}
+.wali-gh .ur{font-size:19px;font-weight:700;line-height:1.9}
+.wali-gh small{font-size:11px;color:var(--muted)}
+.wali-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.wali-card{position:relative;aspect-ratio:1/1;background:var(--surface);border:1.5px solid var(--em);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;padding:14px 10px;text-align:center;cursor:pointer}
+.wali-card:active{transform:scale(.97)}
+.wali-card .wali-n{font-size:18px;line-height:1.9;color:var(--em);font-weight:700}
+.wali-card .til-fav{position:absolute;top:6px;right:6px;background:none;border:0;padding:4px;color:var(--em);cursor:pointer}
+.wali-card .til-fav.on{color:#d64545}
+.qagrid .wali-l{font-size:11px;line-height:1.7}
+.wali-src{font-size:12px;color:var(--gold);text-align:center;margin-top:6px}
+.wali-ut{line-height:2.1;font-size:16px;margin:6px 0}
+.wali-item,.wali-hd{padding:12px}
+.wali-item .ar,.wali-hd .ar{font-size:1.45em;line-height:2;text-align:center}
+.wali-it .cnt,.wali-item .cnt{color:var(--gold);font-weight:700}
+.wali-shajra .sher{text-align:center;padding:10px 4px;border-bottom:1px dashed var(--border);font-family:Nast,serif}
+.wali-shajra .sher .m{font-size:18px;line-height:2.3}
+.wali-shajra .sn,.wali-it .sn,.asma .sn{display:inline-block;min-width:24px;font-size:11px;color:var(--gold)}
+.asma-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.asma{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;text-align:center}
+.asma .ar{font-size:1.5em;line-height:1.9}
+.asma .tr{font-size:12px;color:var(--muted)}
+.asma .m{font-size:14px;font-family:Nast,serif;line-height:2}
+body.rn-notr #rdrBody .ayah .ur{display:none}
+#rnDrawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:none}
+#rnDrawer.open{display:block}
+#rnDrawer .rd-panel{position:absolute;top:0;bottom:0;left:0;width:min(82vw,320px);background:var(--surface);color:var(--text);overflow-y:auto;box-shadow:var(--shadow);padding-bottom:16px}
+#rnDrawer .rd-top{display:flex;gap:10px;align-items:center;background:var(--em);color:var(--on-em,#fff);padding:calc(16px + env(safe-area-inset-top)) 14px 14px}
+#rnDrawer .rd-top img{width:44px;height:44px;border-radius:12px}
+#rnDrawer .rd-it{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:10px 16px;color:var(--text);text-align:left;cursor:pointer}
+#rnDrawer .rd-it .ur{font-size:16px;line-height:1.9}
+#rnDrawer .rd-it small{font-size:11px;color:var(--muted)}
+#rnDrawer .rd-ver{font-size:12px;color:var(--muted);text-align:center;padding:14px}
+#waliSearch{width:100%;box-sizing:border-box;margin:8px 0 4px}
+.wali-wird{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 12px;margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wali-wird .ur{font-size:15px;color:var(--em);font-weight:700}
+.wali-wird .wbar{flex:1 1 100%;height:6px;border-radius:6px;background:var(--border);overflow:hidden}
+.wali-wird .wbar i{display:block;height:100%;background:var(--gold)}
+.wali-cont{background:var(--em);color:var(--on-em,#fff);border-radius:14px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:15px}
+.wali-card.done{background:var(--em-soft,var(--surface))}
+.wali-tick{position:absolute;top:8px;left:10px;color:var(--gold);font-weight:800}
+.wali-sub{position:absolute;bottom:6px;left:0;right:0;font-size:10px;color:var(--muted);line-height:1.6}
+.wali-bar{position:sticky;top:0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;background:var(--bg,var(--surface));padding:6px 0 8px}
+.wali-bar button,.wali-acts button{border:1px solid var(--em);background:var(--surface);color:var(--em);border-radius:10px;padding:5px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+.wali-bar button.on,.wali-acts .wcnt.full{background:var(--em);color:var(--on-em,#fff)}
+.wali-acts{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.wali-acts .wcnt{min-width:84px;font-weight:700}
+#rdrBody .wali-item .ar,#rdrBody .wali-hd .ar{font-size:calc(1.45em * var(--wf,1))}
+#rdrBody .wali-shajra .sher .m{font-size:calc(18px * var(--wf,1))}
+#rdrBody .asma .ar{font-size:calc(1.5em * var(--wf,1))}
+body.rn-notr #rdrBody .wtr{display:none}
+.wali-head,.wali-head h2,.wali-head .ur{color:#fff!important}
+.wali-cont,.wali-cont .ur,.wali-cont b{color:#fff!important}
+#rnDrawer .rd-top,#rnDrawer .rd-top .ur{color:#fff}
+#pg-wali{padding-bottom:110px}
+.wali-shajra .ar.qs{font-size:calc(1.35em * var(--wf,1));line-height:2}
+.madhab-seg{margin:6px 0}.madhab-seg button.on{background:var(--em);color:#fff}
+.madhab-seg button.on .ur{color:#fff}
+.en-tr{direction:ltr;text-align:left;font-size:14px;line-height:1.6;color:var(--muted);margin-top:6px}
+body.rn-noen .en-tr{display:none}
+.asma{position:relative}
+.asma .na-play{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1px solid var(--em);background:var(--surface);color:var(--em);font-size:12px;cursor:pointer;padding:0}
+.asma.playing{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.gstep-prog{display:flex;align-items:center;gap:10px;margin:4px 0 8px;color:var(--em)}
+.gstep-prog .wbar{flex:1;height:6px;border-radius:6px;background:var(--border);overflow:hidden}
+.gstep-prog .wbar i{display:block;height:100%;background:var(--gold)}
+.gstep{min-height:46vh}
+.gstep-nav{display:flex;gap:10px;margin:12px 0}
+.gstep-nav .btn{flex:1}
+.gstep-nav .btn[disabled]{opacity:.4}
+.gstep-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 20px}
+.gstep-dots span{width:10px;height:10px;border-radius:50%;background:var(--border);cursor:pointer}
+.gstep-dots span.done{background:var(--em)}
+.gstep-dots span.on{background:var(--gold);transform:scale(1.3)}

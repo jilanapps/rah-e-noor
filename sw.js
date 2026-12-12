@@ -2,13 +2,13 @@
    Caches the core files so the app opens without internet.
    Only SAME-ORIGIN GET requests are handled; every external API (prayer times,
    OpenStreetMap location, Quran audio …) always goes straight to the network. */
-const CACHE='rahenoor-v3-0-2';
+const CACHE='rahenoor-v3-0-5';
 const SHELL=[
   './','./index.html','./book-toc.js','./manifest.json',
   './privacy-policy.html','./icon-192.png','./icon-512.png',
-  './css/v3.css','./img/hero-haramain.webp','./js/v3.js','./js/rn-data.js','./js/di-bg.js',
+  './css/v3.css','./img/hero-haramain.webp','./js/v3.js','./js/rn-data.js','./js/di-bg.js','./js/wali-data.js','./js/wali.js','./js/quran-plus.js','./js/quran-mushaf.js',
   './fonts/NotoNastaliqUrdu-Regular.woff2','./fonts/NotoNaskhArabic-Regular.woff2',
-  './fonts/NotoNaskhArabic-Bold.woff2','./fonts/AmiriQuran.woff2',
+  './fonts/NotoNaskhArabic-Bold.woff2','./fonts/AmiriQuran.woff2','./fonts/DigitalKhattIndoPak.woff2',
   './js/pdf.min.js','./js/pdf.worker.min.js'
 ];
 self.addEventListener('install',e=>{

@@ -509,6 +509,7 @@ body.dark nav button.on{color:#f06292;}
     <div data-go="cal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"/></svg></div><div class="l">Calendar</div><div class="ur">کیلنڈر</div></div>
     <div data-go="silent"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.7 21a2 2 0 01-3.4 0M18 8a6 6 0 00-9.3-5M6 8c0 7-3 9-3 9h14M2 2l20 20"/></svg></div><div class="l">Silent</div><div class="ur">خاموش</div></div>
     <div data-go="dailyimg"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM21 15l-5-5L5 21"/></svg></div><div class="l">Daily Image</div><div class="ur">روزانہ تصویر</div></div>
+    <div data-go="wali" id="waliTile"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/><path d="M17 4l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg></div><div class="l ur wali-l">اللہ کا ولی بننے کا طریقہ</div></div>
   </div>
 
   <!-- Daily Islamic Image: auto-made on open -->
@@ -523,7 +524,7 @@ body.dark nav button.on{color:#f06292;}
     </div>
   </div>
 
-  <div class="footer mini">Rah-e-Noor v3.0.2 · Developed by Dr Asif · Jilan Apps Official</div>
+  <div class="footer mini">Rah-e-Noor v3.0.5 · Developed by Dr Asif · Jilan Apps Official</div>
 </section>
 
 <!-- ================= PAGE: DUAS ================= -->
@@ -747,7 +748,8 @@ body.dark nav button.on{color:#f06292;}
 <section class="page" id="pg-quran">
   <div class="card">
     <h3>📖 Holy Quran • <span class="ur">قرآن کریم</span></h3>
-    <div class="note">Tarjuma: <b>Kanzul Iman</b> — Imam Ahmed Raza Khan <span class="ur">کنزالایمان</span></div>
+    <div class="note" id="qpPgNote">Tarjuma: <b>Kanzul Iman</b> — Imam Ahmed Raza Khan <span class="ur">کنزالایمان</span></div>
+    <div id="qpTools"></div>
     <input type="text" id="surahSearchPg" placeholder="Search surah… / تلاش کریں">
     <div id="surahListPg"><div class="note">Loading surahs…</div></div>
   </div>
@@ -922,6 +924,11 @@ body.dark nav button.on{color:#f06292;}
   </div>
 </section>
 
+<!-- ================= PAGE: Allah ka Wali banne ka tareeqa (v3.0.4) ================= -->
+<section class="page" id="pg-wali">
+  <div class="wali-head"><h2 class="ur">اللہ کا ولی بننے کا طریقہ</h2></div>
+  <div id="waliGroups"></div>
+</section>
 </main>
 
 <!-- ================= READER OVERLAY ================= -->
@@ -1017,6 +1024,9 @@ body.dark nav button.on{color:#f06292;}
       <button data-adj="1">+1</button><button data-adj="2">+2</button>
     </div>
     <div class="note">Pakistan me chand nazar aane par Hijri tareekh ±1 ya ±2 din adjust karein.</div>
+    <div class="label" style="margin-top:10px">Asr — Madhab • <span class="ur">عصر کا وقت — مسلک</span></div>
+    <div class="seg madhab-seg" id="madhabSeg"><button data-sc="1">Hanafi <span class="ur">حنفی</span></button><button data-sc="0">Shafi'i / Maliki / Hanbali</button></div>
+    <div class="note">Hanafi: saya 2 misl • Shafi'i/Maliki/Hanbali: saya 1 misl</div>
     <div class="label" style="margin-top:10px">Location • <span class="ur">مقام</span></div>
     <div class="btn-row" style="margin-top:6px">
       <button class="tool-btn" id="gpsBtn">📍 GPS se location</button>
@@ -1030,10 +1040,10 @@ body.dark nav button.on{color:#f06292;}
         <option value="Peshawar">Peshawar</option><option value="Quetta">Quetta</option>
       </select>
       <select id="asrSel" title="Asr method">
-        <option value="1">Asr: Hanafi</option><option value="0">Asr: Shafi'i</option>
+        <option value="1">Asr: Hanafi</option><option value="0">Asr: Shafi'i / Maliki / Hanbali</option>
       </select>
       <select id="methodSel" title="Calculation method">
-        <option value="1">Univ. of Islamic Sciences, Karachi</option>
+        <option value="1">Karachi 18° (Dawat-e-Islami app se match)</option>
         <option value="3">Muslim World League</option>
       </select>
     </div>
@@ -1065,7 +1075,8 @@ body.dark nav button.on{color:#f06292;}
 <script src="book-toc.js"></script>
 <script>
 /* ================= App Update Checker ================= */
-const APP_VERSION='3.0.2';
+const APP_VERSION='3.0.5';
+/* PLAY BUILD: updates via Google Play Store */
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now());
@@ -1128,6 +1139,7 @@ async function fetchElevation(lat,lon){
     if(j&&j.results&&j.results[0]&&typeof j.results[0].elevation==='number'){
       const ft=Math.round(j.results[0].elevation*3.28084);
       window._elevTxt=ft+' feet';
+      try{const ek='elev_'+(+lat).toFixed(2)+'_'+(+lon).toFixed(2);if(store.get(ek,null)!==j.results[0].elevation){store.set(ek,j.results[0].elevation);setTimeout(()=>{try{loadPrayers();}catch(e){}},50);}}catch(e){}
     }
   }catch(e){/* graceful: stays '—' */}
   tick();
@@ -1171,6 +1183,26 @@ function calcOfflineTimes(lat,lon,method,school){
   return{Fajr:fmt(angT(fajrA,true)),Sunrise:fmt(angT(0.833,true)),Dhuhr:fmt(noon),
     Asr:fmt(asr),Maghrib:fmt(angT(0.833,false)),Isha:fmt(angT(ishaA,false))};
 }
+/* v3.0.4: Dawat-e-Islami-matched calculation (offline). Calibrated 2026-12-09 against DI "Prayer Times" app
+   (Basti Malook 09-Dec-2026): Fajr/Isha 18 deg, sunrise/sunset with elevation dip, Dhuhr = solar noon,
+   Asr (Hanafi/Shafi) + 90 s ihtiyat, Maghrib = sunset (elevation-corrected). Times truncated to the minute like DI display. */
+function rnDITimes(date,lat,lon,school,elevM){
+  const R=Math.PI/180;
+  function jdate(y,m,d){if(m<=2){y-=1;m+=12;}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;}
+  function sun(jd){const T=(jd-2451545)/36525,L0=((280.46646+T*(36000.76983+0.0003032*T))%360+360)%360,M=357.52911+T*(35999.05029-0.0001537*T),
+    e=0.016708634-T*(0.000042037+0.0000001267*T),Mr=M*R,C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289,
+    om=125.04-1934.136*T,lam=L0+C-0.00569-0.00478*Math.sin(om*R),eps=23+(26+((21.448-T*(46.815+T*(0.00059-T*0.001813))))/60)/60+0.00256*Math.cos(om*R),
+    dec=Math.asin(Math.sin(eps*R)*Math.sin(lam*R))/R,y=Math.pow(Math.tan(eps*R/2),2),L=L0*R,
+    eq=4*(y*Math.sin(2*L)-2*e*Math.sin(Mr)+4*e*y*Math.sin(Mr)*Math.cos(2*L)-0.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*Mr))/R;return [dec,eq];}
+  const tz=-date.getTimezoneOffset()/60,J=jdate(date.getFullYear(),date.getMonth()+1,date.getDate());
+  function ha(alt,dec){const c=(Math.sin(alt*R)-Math.sin(lat*R)*Math.sin(dec*R))/(Math.cos(lat*R)*Math.cos(dec*R));return Math.acos(Math.max(-1,Math.min(1,c)))/R/15;}
+  function ev(altF,sign,g){let h=g;for(let i=0;i<3;i++){const se=sun(J+h/24-tz/24),noon=12+tz-lon/15-se[1]/60;const alt=(typeof altF==='function')?altF(se[0]):altF;h=alt===null?noon:noon+sign*ha(alt,se[0]);}return h;}
+  const dip=-0.833-0.0347*Math.sqrt(Math.max(0,elevM||0));
+  const f=(school==='1')?2:1;
+  const o={Fajr:ev(-18,-1,5),Sunrise:ev(dip,-1,6.5),Dhuhr:ev(null,0,12),Asr:ev(d=>Math.atan(1/(f+Math.tan(Math.abs(lat-d)*R)))/R,1,15)+90/3600,Maghrib:ev(dip,1,17.5),Isha:ev(-18,1,19)};
+  return o;
+}
+function rnDIstr(o){const r={};Object.keys(o).forEach(k=>{let h=((o[k]%24)+24)%24;const H=Math.floor(h+1e-9),M=Math.floor((h-H)*60+1e-6);r[k]=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0');});return r;}
 async function loadPrayers(){
   const school=store.get('school','1'), method=store.get('method','1');
   const locMode=store.get('locMode','manual'), coords=store.get('coords',null);
@@ -1215,6 +1247,15 @@ async function loadPrayers(){
       const cl=$('cityLine'); if(cl)cl.textContent=cityName+', Pakistan';
     }
   }
+  /* v3.0.4: Karachi/18° setting = Dawat-e-Islami-matched offline calc (overrides API/old offline times) */
+  try{
+    if(method==='1'){
+      let la=null,lo=null;
+      if(locMode==='gps'&&coords&&coords.lat){la=+coords.lat;lo=+coords.lon;}
+      else{const ll=CITY_LL[store.get('city','Lahore')];if(ll){la=ll[0];lo=ll[1];}}
+      if(la!=null){const ek='elev_'+la.toFixed(2)+'_'+lo.toFixed(2);PT=rnDIstr(rnDITimes(new Date(),la,lo,school,store.get(ek,0)));ptOK=true;}
+    }
+  }catch(e){}
   tick();
   renderPrayers();
 }
@@ -1610,42 +1651,51 @@ $('libSearch').oninput=e=>renderLib(e.target.value);
 
 /* ================= Namaz Guides (Hanafi) ================= */
 const GUIDES=[
-{t:'Prayer Method',u:'نماز کا طریقہ',steps:[
-{t:'Niyyah (Intention)',u:'نیت',d:'Stand facing the Qibla and make intention in your heart, e.g. "I intend to pray 2 rakats Fard of Fajr for Allah."',du:'قبلہ رخ کھڑے ہو کر دل میں نیت کریں، مثلاً: "میں اللہ تعالیٰ کے لیے فجر کے دو فرض پڑھنے کی نیت کرتا ہوں۔"'},
-{t:'Takbeer-e-Tahrima',u:'تکبیر تحریمہ',d:'Raise both hands to the ears, thumbs touching the earlobes, then say:',du:'دونوں ہاتھ کانوں تک اٹھائیں، انگوٹھے کانوں کی لو سے لگائیں، پھر کہیں:',ar:'اللَّهُ أَكْبَرُ',tr:'Allahu Akbar — Allah is Greatest.'},
-{t:'Qiyam',u:'قیام',d:'Fold your hands below the navel — right hand over left (Hanafi method) — and stand with dignity.',du:'ناف کے نیچے ہاتھ باندھیں — دایاں ہاتھ بائیں ہاتھ پر (حنفی طریقہ) — باوقار کھڑے رہیں۔'},
-{t:'Sana',u:'ثناء',d:'Recite:',du:'پڑھیں:',ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',tr:'Subhanakallahumma wa bihamdika, wa tabarakasmuka, wa ta\u2019ala jadduka, wa la ilaha ghayruk.'},
-{t:'Ta\u2019awwuz',u:'تعوذ',d:'Recite:',du:'پڑھیں:',ar:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',tr:'A\u2019udhu billahi minash-shaytanir-rajeem — I seek refuge in Allah from Satan, the rejected.'},
-{t:'Tasmiyah',u:'تسمیہ',d:'Recite:',du:'پڑھیں:',ar:'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',tr:'Bismillahir-Rahmanir-Raheem — In the name of Allah, the Most Merciful, the Most Compassionate.'},
-{t:'Surah Al-Fatiha',u:'سورۃ الفاتحہ',d:'Recite Surah Al-Fatiha in every rakat:',du:'ہر رکعت میں سورۃ الفاتحہ پڑھیں:',ar:'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾',tr:'All praise is for Allah, Lord of the worlds… (complete Surah Al-Fatiha)'},
-{t:'Qirat',u:'قراءت',d:'In the first two rakats, recite a short surah after Al-Fatiha, e.g. Surah Al-Ikhlas:',du:'پہلی دو رکعتوں میں الفاتحہ کے بعد کوئی چھوٹی سورت پڑھیں، مثلاً سورۃ الاخلاص:',ar:'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾',tr:'Say: He is Allah, the One… (Surah Al-Ikhlas)'},
-{t:'Ruku',u:'رکوع',d:'Bow with a straight back and hands on the knees, and recite at least 3 times:',du:'کمر سیدھی رکھ کر رکوع کریں، ہاتھ گھٹنوں پر، اور کم از کم 3 بار پڑھیں:',ar:'سُبْحَانَ رَبِّيَ الْعَظِيمِ',tr:'Subhana Rabbiyal-Azeem — Glory be to my Lord, the Magnificent.'},
-{t:'Qauma',u:'قومہ',d:'Rise straight and say:',du:'سیدھے کھڑے ہو کر کہیں:',ar:'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا لَكَ الْحَمْدُ',tr:'Sami\u2019allahu liman hamidah, Rabbana lakal-hamd — Allah hears the one who praises Him.'},
-{t:'Sajdah',u:'سجدہ',d:'Prostrate with forehead, nose, both hands, knees and toes on the ground, and recite at least 3 times:',du:'پیشانی، ناک، دونوں ہاتھ، گھٹنے اور پاؤں کی انگلیاں زمین پر رکھ کر سجدہ کریں اور کم از کم 3 بار پڑھیں:',ar:'سُبْحَانَ رَبِّيَ الْأَعْلَى',tr:'Subhana Rabbiyal-A\u2019la — Glory be to my Lord, the Most High.'},
-{t:'Jalsa',u:'جلسہ',d:'Sit upright between the two sajdahs. You may recite:',du:'دونوں سجدوں کے درمیان اطمینان سے بیٹھیں۔ پڑھ سکتے ہیں:',ar:'رَبِّ اغْفِرْ لِي',tr:'Rabbi-ghfir li — My Lord, forgive me.'},
-{t:'Second Sajdah',u:'دوسرا سجدہ',d:'Perform the second sajdah exactly like the first, then rise for the next rakat.',du:'پہلے سجدے کی طرح دوسرا سجدہ کریں، پھر اگلی رکعت کے لیے کھڑے ہوں۔'},
-{t:'Qada-e-Ula (Attahiyyat)',u:'قعدہ اولیٰ',d:'After every 2 rakats, sit and recite:',du:'ہر دو رکعت کے بعد بیٹھ کر پڑھیں:',ar:'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',tr:'All greetings, prayers and pure words are for Allah… (Attahiyyat)'},
-{t:'Durood-e-Ibrahim',u:'درود ابراہیمی',d:'In the final sitting, recite:',du:'آخری قعدے میں پڑھیں:',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ',tr:'O Allah, bless Muhammad and his family as You blessed Ibrahim… (Durood-e-Ibrahim)'},
-{t:'Dua',u:'دعا',d:'Make dua, e.g.:',du:'دعا مانگیں، مثلاً:',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',tr:'Rabbana atina fid-dunya hasanah… (2:201)'},
-{t:'Salam',u:'سلام',d:'Turn your head to the right, then to the left, saying each time:',du:'دائیں طرف پھر بائیں طرف منہ پھیر کر ہر بار کہیں:',ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',tr:'Assalamu alaikum wa rahmatullah — Peace and Allah\u2019s mercy be upon you.'}
+{t:'Prayer Method',u:'نماز کا طریقہ (حنفی)',note:'📖 <span class="ur">ماخذ: دعوتِ اسلامی / مکتبۃ المدینہ — ’’نماز کا طریقہ (حنفی)‘‘، کتاب ’’نماز کے احکام‘‘ اور رسالہ ’’نماز کا مختصر طریقہ‘‘ ص 6۔ اسلامی بہنوں کے فرق: نماز کے احکام ص 191 تا 192۔</span>',steps:[
+{t:'Standing (Qiyam)',u:'قیام',d:'With wudu, stand facing the Qibla with a gap of four fingers between the feet. Raise both hands to the ears so the thumbs touch the earlobes, fingers in their normal state, palms towards the Qibla, eyes on the place of sajdah.',du:'باوضو قبلہ رو اس طرح کھڑے ہوں کہ دونوں پاؤں کے پنجوں میں چار انگل کا فاصلہ رہے، اور دونوں ہاتھ کانوں تک لے جائیے کہ انگوٹھے کان کی لَو سے چھو جائیں اور انگلیاں نہ ملی ہوئی ہوں نہ خوب کھلی بلکہ اپنی حالت پر رکھیں، اور ہتھیلیاں قبلہ کی طرف ہوں، نظر سجدہ کی جگہ ہو۔'},
+{t:'Niyyah (Intention)',u:'نیت',d:'Make a firm intention in the heart for the prayer you are offering; saying it with the tongue as well is better. If praying behind an imam, also say "behind this imam".',du:'اب جو نماز پڑھنا ہے اس کی نیت یعنی دل میں اس کا پکا ارادہ کیجئے، ساتھ ہی زبان سے بھی کہہ لیجئے کہ زیادہ اچھا ہے۔ مثلاً: <b>’’نیت کی میں نے آج کی ظہر کی چار رکعت فرض نماز کی‘‘</b>۔ اگر باجماعت پڑھ رہے ہیں تو یہ بھی کہہ لیں: <b>’’پیچھے اس امام کے‘‘</b>۔'},
+{t:'Takbeer-e-Tahrima',u:'تکبیرِ تحریمہ',d:'Say Allahu Akbar while bringing the hands down, and fold them below the navel: the heel of the right palm on the back of the left hand, the middle three fingers on the back of the left wrist, thumb and little finger around the wrist.',du:'اب تکبیرِ تحریمہ یعنی ’’اَللّٰہُ اَکْبَر‘‘ کہتے ہوئے ہاتھ نیچے لائیے اور ناف کے نیچے اس طرح باندھئے کہ سیدھی ہتھیلی کی گدّی الٹی ہتھیلی کے سرے پر، اور بیچ کی تین انگلیاں الٹی کلائی کی پیٹھ پر، اور انگوٹھا اور چھنگلیا (یعنی چھوٹی انگلی) کلائی کے اغل بغل ہوں۔',ar:'اَللّٰہُ اَکْبَرُ',tr:'Allahu Akbar — Allah is the Greatest.'},
+{t:'Sana',u:'ثنا',d:'Recite the Sana:',du:'اب اس طرح ثنا پڑھئے:<br><span class="note">ترجمہ: پاک ہے تو اے اللہ! اور میں تیری حمد کرتا ہوں، تیرا نام برکت والا ہے اور تیری عظمت بلند ہے اور تیرے سوا کوئی معبود نہیں۔</span>',ar:'سُبْحٰنَکَ اللّٰھُمَّ وَبِحَمْدِکَ وَتَبَارَکَ اسْمُکَ وَتَعَالٰی جَدُّکَ وَلَآ اِلٰہَ غَیْرُکَ',tr:'Subhanakallahumma wa bihamdika, wa tabarakasmuka, wa ta\u2019ala jadduka, wa la ilaha ghayruk.'},
+{t:'Ta\u2019awwuz',u:'تعوّذ',d:'Then recite the Ta\u2019awwuz:',du:'پھر تعوّذ پڑھئے:<br><span class="note">ترجمہ: میں اللہ تعالیٰ کی پناہ میں آتا ہوں شیطان مردود سے۔</span>',ar:'اَعُوْذُ بِاللّٰہِ مِنَ الشَّیْطٰنِ الرَّجِیْمِ',tr:'A\u2019udhu billahi minash-shaytanir-rajeem — I seek refuge in Allah from Satan, the rejected.'},
+{t:'Tasmiyah',u:'تسمیہ',d:'Then recite the Tasmiyah:',du:'پھر تسمیہ پڑھئے:<br><span class="note">ترجمہ: اللہ کے نام سے شروع جو بہت مہربان رحمت والا۔</span>',ar:'بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ',tr:'Bismillahir-Rahmanir-Raheem — In the name of Allah, the Most Gracious, the Most Merciful.'},
+{t:'Surah Al-Fatiha',u:'سورۃ الفاتحہ',d:'Recite the complete Surah Al-Fatiha, then say "Ameen" softly.',du:'پھر سورۃ الفاتحہ مکمل پڑھئے، اور ختم کر کے آہستہ سے <b>’’اٰمین‘‘</b> کہئے۔<br><span class="note">ترجمۂ کنز الایمان: سب خوبیاں اللہ کو جو مالک سارے جہان والوں کا۔ بہت مہربان رحمت والا۔ روزِ جزا کا مالک۔ ہم تجھی کو پوجیں اور تجھی سے مدد چاہیں۔ ہم کو سیدھا راستہ چلا۔ راستہ ان کا جن پر تو نے احسان کیا۔ نہ ان کا جن پر غضب ہوا اور نہ بہکے ہوؤں کا۔</span>',ar:'اَلْحَمْدُ لِلّٰہِ رَبِّ الْعٰلَمِیْنَ ﴿۱﴾ الرَّحْمٰنِ الرَّحِیْمِ ﴿۲﴾ مٰلِکِ یَوْمِ الدِّیْنِ ﴿۳﴾ اِیَّاکَ نَعْبُدُ وَاِیَّاکَ نَسْتَعِیْنُ ﴿۴﴾ اِھْدِنَا الصِّرَاطَ الْمُسْتَقِیْمَ ﴿۵﴾ صِرَاطَ الَّذِیْنَ اَنْعَمْتَ عَلَیْھِمْ ﴿۶﴾ غَیْرِ الْمَغْضُوْبِ عَلَیْھِمْ وَلَا الضَّآلِّیْنَ ﴿۷﴾',tr:'Al-hamdu lillahi Rabbil-\u2018alamin… wa lad-dallin. (Surah Al-Fatiha, 7 ayat)'},
+{t:'Surah after Fatiha',u:'سورت ملانا',d:'Then recite three ayat, or one long ayah equal to three short ones, or a surah, e.g. Surah Al-Ikhlas:',du:'پھر تین آیات، یا ایک بڑی آیت جو تین چھوٹی آیتوں کے برابر ہو، یا کوئی سورت مثلاً سورۂ اخلاص پڑھئے:<br><span class="note">ترجمۂ کنز الایمان: تم فرماؤ وہ اللہ ہے وہ ایک ہے۔ اللہ بے نیاز ہے۔ نہ اس کی کوئی اولاد اور نہ وہ کسی سے پیدا ہوا۔ اور نہ اس کے جوڑ کا کوئی۔</span>',ar:'بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ ۔ قُلْ ھُوَ اللّٰہُ اَحَدٌ ﴿۱﴾ اَللّٰہُ الصَّمَدُ ﴿۲﴾ لَمْ یَلِدْ وَلَمْ یُوْلَدْ ﴿۳﴾ وَلَمْ یَکُنْ لَّہٗ کُفُوًا اَحَدٌ ﴿۴﴾',tr:'Qul huwallahu ahad… (Surah Al-Ikhlas)'},
+{t:'Ruku',u:'رکوع',d:'Say Allahu Akbar and go into ruku: hold the knees with the palms, fingers well spread, back level, head in line with the back, eyes on the feet. Say the tasbeeh at least 3 times:',du:'اب ’’اَللّٰہُ اَکْبَر‘‘ کہتے ہوئے رکوع میں جائیے اور گھٹنوں کو اس طرح ہاتھ سے پکڑئیے کہ ہتھیلیاں گھٹنوں پر اور انگلیاں اچھی طرح پھیلی ہوئی ہوں۔ پیٹھ بچھی ہوئی اور سر پیٹھ کی سیدھ میں ہو، اونچا نیچا نہ ہو، اور نظر قدموں پر ہو۔ کم از کم تین بار رکوع کی تسبیح کہئے:<br><span class="note">ترجمہ: پاک ہے میرا عظمت والا پروردگار۔</span>',ar:'سُبْحٰنَ رَبِّیَ الْعَظِیْمِ',tr:'Subhana Rabbiyal-\u2018Azeem — Glory be to my Lord, the Magnificent.'},
+{t:'Qauma',u:'قومہ',d:'Say the tasmee\u2019 while rising and stand fully straight (this standing is Qauma). If praying alone, then also say: "Allahumma Rabbana wa lakal-hamd".',du:'پھر تسمیع یعنی <b>سَمِعَ اللّٰہُ لِمَنْ حَمِدَہ</b> (یعنی اللہ پاک نے اس کی سن لی جس نے اس کی تعریف کی) کہتے ہوئے بالکل سیدھے کھڑے ہو جائیے، اس کھڑے ہونے کو ’’قومہ‘‘ کہتے ہیں۔ اگر آپ منفرد ہیں یعنی اکیلے نماز پڑھ رہے ہیں تو اس کے بعد کہئے: <b>اَللّٰھُمَّ رَبَّنَا وَلَکَ الْحَمْد</b><br><span class="note">ترجمہ: اے اللہ! اے ہمارے مالک! سب خوبیاں تیرے ہی لیے ہیں۔</span>',ar:'سَمِعَ اللّٰہُ لِمَنْ حَمِدَہٗ ۔ اَللّٰھُمَّ رَبَّنَا وَلَکَ الْحَمْدُ',tr:'Sami\u2018allahu liman hamidah. Allahumma Rabbana wa lakal-hamd.'},
+{t:'Sajdah',u:'سجدہ',d:'Say Allahu Akbar and go into sajdah: first knees, then hands, then the head between the hands — first nose (its bone, not the tip), then forehead firmly. Keep arms away from the sides (except in a row), belly from thighs, thighs from shins; all ten toes facing the Qibla; palms flat, fingers towards the Qibla, wrists off the ground. Say the tasbeeh at least 3 times. Rise forehead first, then nose, then hands.',du:'پھر ’’اَللّٰہُ اَکْبَر‘‘ کہتے ہوئے اس طرح سجدے میں جائیے کہ پہلے گھٹنے زمین پر رکھئے پھر ہاتھ، پھر دونوں ہاتھوں کے بیچ میں اس طرح سر رکھئے کہ پہلے ناک پھر پیشانی، اور یہ خاص خیال رکھئے کہ ناک کی نوک نہیں بلکہ ہڈی لگے اور پیشانی زمین پر جم جائے، نظر ناک پر رہے۔ بازوؤں کو کروٹوں سے، پیٹ کو رانوں سے اور رانوں کو پنڈلیوں سے جدا رکھئے (ہاں اگر صف میں ہوں تو بازو کروٹوں سے لگائے رکھئے)۔ دونوں پاؤں کی دسوں انگلیوں کا رخ قبلہ کی طرف رہے اور ان کے پیٹ زمین پر لگے رہیں۔ ہتھیلیاں بچھی رہیں اور انگلیاں قبلہ رو رہیں مگر کلائیاں زمین سے لگی ہوئی مت رکھئے۔ کم از کم تین بار سجدے کی تسبیح پڑھئے۔ پھر سر اس طرح اٹھائیے کہ پہلے پیشانی پھر ناک پھر ہاتھ اٹھیں۔<br><span class="note">ترجمہ: پاک ہے میرا پروردگار سب سے بلند۔</span>',ar:'سُبْحٰنَ رَبِّیَ الْاَعْلٰی',tr:'Subhana Rabbiyal-A\u2018la — Glory be to my Lord, the Most High.'},
+{t:'Jalsa',u:'جلسہ',d:'Keep the right foot upright with toes towards the Qibla, lay the left foot flat and sit straight on it, palms on the thighs near the knees. Pause at least as long as saying "Subhanallah" once; saying "Allahummaghfir li" here is mustahab.',du:'پھر سیدھا قدم کھڑا کر کے اس کی انگلیاں قبلہ رخ کر دیجئے اور الٹا قدم بچھا کر اس پر خوب سیدھے بیٹھ جائیے، اور ہتھیلیاں بچھا کر رانوں پر گھٹنوں کے پاس رکھئے کہ دونوں ہاتھوں کی انگلیاں قبلہ کی جانب اور انگلیوں کے سرے گھٹنوں کے پاس ہوں۔ دونوں سجدوں کے درمیان بیٹھنے کو جلسہ کہتے ہیں۔ پھر کم از کم ایک بار ’’سُبْحٰنَ اللّٰہ‘‘ کہنے کی مقدار ٹھہرئیے۔ (اس وقفہ میں ’’اَللّٰھُمَّ اغْفِرْلِی‘‘ کہہ لینا مستحب ہے)<br><span class="note">ترجمہ: اے اللہ پاک! میری مغفرت فرما۔</span>',ar:'اَللّٰھُمَّ اغْفِرْلِیْ',tr:'Allahummaghfir li — O Allah, forgive me. (mustahab)'},
+{t:'Second Sajdah',u:'دوسرا سجدہ',d:'Say Allahu Akbar and make the second sajdah like the first. Then raise the head first, place the hands on the knees and stand up on the toes. Do not support yourself on the ground with the hands without need. One rakat is complete.',du:'پھر ’’اَللّٰہُ اَکْبَر‘‘ کہتے ہوئے پہلے سجدے ہی کی طرح دوسرا سجدہ کیجئے۔ اب اسی طرح پہلے سر اٹھائیے پھر ہاتھوں کو گھٹنوں پر رکھ کر پنجوں کے بل کھڑے ہو جائیے۔ اٹھتے وقت بغیر مجبوری زمین پر ہاتھ سے ٹیک مت لگائیے۔ یہ آپ کی ایک رکعت پوری ہوئی۔'},
+{t:'Second Rakat',u:'دوسری رکعت',d:'In the second rakat, recite Bismillah, Al-Hamd and a surah, then perform ruku and sajdahs as before.',du:'اب دوسری رکعت میں ’’بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْم‘‘ پڑھ کر الحمد اور سورت پڑھئے اور پہلے کی طرح رکوع اور سجدے کیجئے۔'},
+{t:'Qa\u2018dah & Tashahhud',u:'قعدہ اور تشہد',d:'After the second sajdah of the 2nd rakat, sit (right foot upright, left foot laid flat) — this is Qa\u2018dah — and recite the Tashahhud. Near the word "la", make a ring of the middle finger and thumb, join the little and ring fingers to the palm; raise the index finger at "la" without moving it, lower it at "illa" and straighten all fingers.',du:'دوسرے سجدے سے سر اٹھانے کے بعد سیدھا قدم کھڑا کر کے الٹا قدم بچھا کر بیٹھ جائیے۔ دو رکعت کے دوسرے سجدے کے بعد بیٹھنا قعدہ کہلاتا ہے، اب قعدہ میں تشہد پڑھئے۔<br>جب تشہد میں لفظ ’’لَا‘‘ کے قریب پہنچیں تو سیدھے ہاتھ کی بیچ کی انگلی اور انگوٹھے کا حلقہ بنا لیجئے اور چھنگلیا اور اس کے برابر والی انگلی کو ہتھیلی سے ملا دیجئے، اور لفظِ ’’لَا‘‘ کہتے ہی کلمے کی انگلی اٹھائیے مگر اس کو ادھر ادھر مت ہلائیے اور لفظ ’’اِلَّا‘‘ پر گرا دیجئے اور فوراً سب انگلیاں سیدھی کر لیجئے۔<br><span class="note">ترجمہ: تمام قولی، فعلی اور مالی عبادتیں اللہ پاک ہی کیلئے ہیں۔ سلام ہو آپ پر اے نبی! اور اللہ پاک کی رحمتیں اور برکتیں۔ سلام ہو ہم پر اور اللہ کے نیک بندوں پر۔ میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں اور میں گواہی دیتا ہوں کہ محمد (صلی اللہ علیہ واٰلہٖ وسلم) اس کے بندے اور رسول ہیں۔</span>',ar:'اَلتَّحِیَّاتُ لِلّٰہِ وَالصَّلَوٰتُ وَالطَّیِّبٰتُ اَلسَّلَامُ عَلَیْکَ اَیُّھَا النَّبِیُّ وَرَحْمَۃُ اللّٰہِ وَبَرَکَاتُہٗ اَلسَّلَامُ عَلَیْنَا وَعَلٰی عِبَادِ اللّٰہِ الصّٰلِحِیْنَ اَشْھَدُ اَنْ لَّآ اِلٰہَ اِلَّا اللّٰہُ وَاَشْھَدُ اَنَّ مُحَمَّدًا عَبْدُہٗ وَرَسُوْلُہٗ',tr:'At-tahiyyatu lillahi was-salawatu wat-tayyibat… wa ash-hadu anna Muhammadan \u2018abduhu wa rasuluh.'},
+{t:'3rd & 4th Rakat',u:'تیسری اور چوتھی رکعت',d:'For more than two rakats, say Allahu Akbar and stand up. In a Fard prayer, in the 3rd and 4th rakat recite only Bismillah and Al-Hamd (adding a surah is not required); in Sunnat and Nafl also add a surah. Behind an imam, recite nothing in qiyam of any rakat — stand silently.',du:'اب اگر دو سے زیادہ رکعتیں پڑھنی ہیں تو ’’اَللّٰہُ اَکْبَر‘‘ کہتے ہوئے کھڑے ہو جائیے۔ اگر فرض نماز پڑھ رہے ہیں تو تیسری اور چوتھی رکعت کے قیام میں ’’بِسْمِ اللّٰہِ الرَّحْمٰنِ الرَّحِیْمِ‘‘ اور ’’اَلْحَمْد‘‘ شریف پڑھئے، سورت ملانا ضروری نہیں۔ باقی افعال اسی طرح بجا لائیے۔ اور اگر سنت و نفل ہوں تو سورۂ فاتحہ کے بعد سورت بھی ملائیے۔ (ہاں اگر امام کے پیچھے نماز پڑھ رہے ہیں تو کسی بھی رکعت کے قیام میں قراءت نہ کیجئے، خاموش کھڑے رہیے)'},
+{t:'Durood-e-Ibrahim',u:'درودِ ابراہیم',d:'In the final sitting (Qa\u2018dah-e-Akhirah), after the Tashahhud recite Durood-e-Ibrahim:',du:'پھر رکعتیں پوری کر کے قعدۂ اخیرہ میں تشہد کے بعد درودِ ابراہیم علیہ السلام پڑھئے:<br><span class="note">ترجمہ: اے اللہ پاک! درود بھیج (ہمارے سردار) محمد (صلی اللہ علیہ واٰلہٖ وسلم) پر اور ان کی آل پر جس طرح تو نے درود بھیجا (سیدنا) ابراہیم (علیہ السلام) پر اور ان کی آل پر، بے شک تو سراہا ہوا بزرگ ہے۔ اے اللہ پاک! برکت نازل کر (ہمارے سردار) محمد (صلی اللہ علیہ واٰلہٖ وسلم) پر اور ان کی آل پر جس طرح تو نے برکت نازل کی (سیدنا) ابراہیم (علیہ السلام) اور ان کی آل پر، بے شک تو سراہا ہوا بزرگ ہے۔</span>',ar:'اَللّٰھُمَّ صَلِّ عَلٰی مُحَمَّدٍ وَّعَلٰٓی اٰلِ مُحَمَّدٍ کَمَا صَلَّیْتَ عَلٰٓی اِبْرٰھِیْمَ وَعَلٰٓی اٰلِ اِبْرٰھِیْمَ اِنَّکَ حَمِیْدٌ مَّجِیْدٌ ۔ اَللّٰھُمَّ بَارِکْ عَلٰی مُحَمَّدٍ وَّعَلٰٓی اٰلِ مُحَمَّدٍ کَمَا بَارَکْتَ عَلٰٓی اِبْرٰھِیْمَ وَعَلٰٓی اٰلِ اِبْرٰھِیْمَ اِنَّکَ حَمِیْدٌ مَّجِیْدٌ',tr:'Allahumma salli \u2018ala Muhammadin wa \u2018ala ali Muhammad… innaka Hamidum-Majeed.'},
+{t:'Dua-e-Ma\u2019thurah',u:'دعائے ماثورہ',d:'Then recite any Dua-e-Ma\u2019thurah, for example:',du:'پھر کوئی سی دعائے ماثورہ پڑھئے، مثلاً یہ دعا پڑھ لیجئے:<br><span class="note">ترجمہ: اے اللہ! اے رب ہمارے! ہمیں دنیا میں بھلائی دے اور ہمیں آخرت میں بھلائی دے اور ہمیں عذابِ دوزخ سے بچا۔</span>',ar:'اَللّٰھُمَّ رَبَّنَآ اٰتِنَا فِی الدُّنْیَا حَسَنَۃً وَّفِی الْاٰخِرَۃِ حَسَنَۃً وَّقِنَا عَذَابَ النَّارِ',tr:'Allahumma Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina \u2018adhaban-nar.'},
+{t:'Salam',u:'سلام',d:'To end the prayer, turn the face first towards the right shoulder and say the salam, then the same towards the left.',du:'پھر نماز ختم کرنے کے لئے پہلے دائیں کندھے کی طرف منہ کر کے ’’اَلسَّلَامُ عَلَیْکُمْ وَرَحْمَۃُ اللّٰہِ‘‘ کہئے اور اسی طرح بائیں طرف منہ کر کے کہئے۔ اب نماز ختم ہوئی۔',ar:'اَلسَّلَامُ عَلَیْکُمْ وَرَحْمَۃُ اللّٰہِ',tr:'Assalamu \u2018alaikum wa rahmatullah.'},
+{t:'For Islamic Sisters',u:'اسلامی بہنوں کی نماز میں فرق',d:'Women raise the hands to the shoulders at Takbeer-e-Tahrima without taking them out of the chadar; in qiyam place the left palm on the chest and the right palm over it; bow only slightly in ruku with hands resting on the knees (fingers together, knees slightly bent); make sajdah drawn together; in sajdah and qa\u2018dah put both feet out to the right side and sit on the left buttock. The rest of the method is the same.',du:'خواتین تکبیرِ تحریمہ کے وقت ہاتھ کندھوں تک اٹھائیں اور چادر سے باہر نہ نکالیں۔ قیام میں الٹی ہتھیلی دونوں چھاتیوں پر رکھ کر اس کے اوپر سیدھی ہتھیلی رکھیں۔ رکوع میں تھوڑا جھکیں یعنی اتنا کہ گھٹنوں پر ہاتھ رکھ دیں، زور نہ دیں اور گھٹنوں کو نہ پکڑیں، اور انگلیاں ملی ہوئی اور پاؤں جھکے ہوئے رکھیں، مردوں کی طرح خوب سیدھے نہ کریں۔ سجدہ سمٹ کر کریں یعنی بازو کروٹوں سے، پیٹ ران سے، ران پنڈلیوں سے اور پنڈلیاں زمین سے ملا دیں۔ سجدے اور قعدے دونوں میں پاؤں سیدھی طرف نکال دیں۔ قعدے میں الٹی سرین پر بیٹھیں اور سیدھا ہاتھ سیدھی ران کے بیچ میں اور الٹا ہاتھ الٹی ران کے بیچ میں رکھیں۔ باقی سب طریقہ اسی طرح ہے۔<br><span class="note">(نماز کے احکام، ص 191 تا 192)</span>'}
 ]},
-{t:'Wudu Method',u:'وضو کا طریقہ',steps:[
-{t:'Niyyah & Bismillah',u:'نیت اور بسم اللہ',d:'Make intention for wudu and say:',du:'وضو کی نیت کریں اور کہیں:',ar:'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',tr:'Bismillahir-Rahmanir-Raheem.'},
-{t:'Wash Hands',u:'ہاتھ دھونا',d:'Wash both hands up to the wrists 3 times, rubbing between the fingers.',du:'دونوں ہاتھ کلائیوں تک 3 بار دھوئیں، انگلیوں کے درمیان خلال کریں۔'},
-{t:'Miswak',u:'مسواک',d:'Clean the teeth with a miswak — an emphasized sunnah.',du:'مسواک سے دانت صاف کریں — سنت مؤکدہ ہے۔'},
-{t:'Rinse Mouth',u:'کلی',d:'Rinse the mouth thoroughly 3 times.',du:'3 بار اچھی طرح کلی کریں۔'},
-{t:'Nose',u:'ناک',d:'Sniff water into the nose 3 times and clean it with the left hand.',du:'3 بار ناک میں پانی چڑھائیں اور بائیں ہاتھ سے ناک صاف کریں۔'},
-{t:'Face',u:'چہرہ',d:'Wash the entire face 3 times — from the hairline to the chin, ear to ear.',du:'پورا چہرہ 3 بار دھوئیں — پیشانی کے بالوں سے ٹھوڑی تک، ایک کان سے دوسرے کان تک۔'},
-{t:'Arms',u:'بازو',d:'Wash both arms up to and including the elbows 3 times — right arm first.',du:'دونوں بازو کہنیوں سمیت 3 بار دھوئیں — پہلے دایاں بازو۔'},
-{t:'Masah',u:'مسح',d:'With wet hands, wipe the whole head once, then inside and outside of the ears, then the back of the neck (not the throat).',du:'گلے ہاتھوں سے ایک بار پورے سر کا مسح کریں، پھر کانوں کے اندر باہر، پھر گردن کے پچھلے حصے کا (حلق کا نہیں)۔'},
-{t:'Feet',u:'پاؤں',d:'Wash both feet up to the ankles 3 times — right foot first, rubbing between the toes.',du:'دونوں پاؤں ٹخنوں تک 3 بار دھوئیں — پہلے دایاں پاؤں، انگلیوں کے درمیان خلال کریں۔'}
+{t:'Wudu Method',u:'وضو کا طریقہ (حنفی)',note:'📖 <span class="ur">ماخذ: دعوتِ اسلامی / مکتبۃ المدینہ — ’’وضو کا طریقہ (حنفی)‘‘ (dawateislami.net)؛ وضو سے پہلے اور بعد کی دعا: نماز کے احکام ص 9 اور ص 13۔</span>',steps:[
+{t:'Place & Direction',u:'جگہ اور رخ',d:'It is mustahab to sit at a raised place facing the Ka\u2018bah.',du:'کعبۃُ اللّٰہ شریف کی طرف منہ کر کے اونچی جگہ بیٹھنا مستحب ہے۔'},
+{t:'Niyyah',u:'نیت',d:'Making intention for wudu is sunnah; without it wudu is valid but there is no reward. Intention is in the heart; saying it with the tongue too is better.',du:'وضو کیلئے نیت کرنا سنت ہے، نیت نہ ہو تب بھی وضو ہو جائے گا مگر ثواب نہیں ملے گا۔ نیت دل کے ارادے کو کہتے ہیں، دل میں نیت ہوتے ہوئے زبان سے بھی کہہ لینا افضل ہے، لہٰذا زبان سے اس طرح نیت کیجئے: <b>’’میں حکمِ الٰہی عَزَّ وَجَلَّ بجا لانے اور پاکی حاصل کرنے کیلئے وضو کر رہا ہوں۔‘‘</b>'},
+{t:'Bismillah',u:'بسم اللہ',d:'Saying Bismillah is also sunnah; better still say "Bismillahi wal-hamdu lillah" — as long as you remain in wudu, the angels keep writing good deeds.',du:'بسمِ اللّٰہ کہہ لیجئے کہ یہ بھی سنت ہے، بلکہ <b>بِسْمِ اللّٰہِ وَالْحَمْدُ لِلّٰہ</b> کہہ لیجئے کہ جب تک باوضو رہیں گے فرشتے نیکیاں لکھتے رہیں گے۔ (معجم صغیر للطبرانی، ج 1، ص 73، حدیث 186)<br><span class="note">ترجمہ: اللہ کے نام سے شروع، سب خوبیاں اللہ کے لئے ہیں۔</span>',ar:'بِسْمِ اللّٰہِ وَالْحَمْدُ لِلّٰہِ',tr:'Bismillahi wal-hamdu lillah.'},
+{t:'Wash Hands',u:'ہاتھ دھونا',d:'Wash both hands up to the wrists three times each, and do khilal of the fingers of both hands (with the tap closed).',du:'اب دونوں ہاتھ تین تین بار پہنچوں تک دھوئیے، (نل بند کر کے) دونوں ہاتھوں کی انگلیوں کا خلال بھی کیجئے۔'},
+{t:'Miswak',u:'مسواک',d:'Use the miswak at least three times on the right, left, upper and lower teeth, washing it each time. Imam Ghazali: intend to purify the mouth for Quran recitation in salah and for the dhikr of Allah.',du:'کم از کم تین تین بار دائیں بائیں اوپر نیچے کے دانتوں میں مسواک کیجئے اور ہر بار مسواک کو دھو لیجئے۔ امام غزالی علیہ رحمۃ اللہ فرماتے ہیں: مسواک کرتے وقت نماز میں قرآنِ مجید کی قراءت اور ذکرُ اللّٰہ کے لئے منہ پاک کرنے کی نیت کرنی چاہئے۔ (احیاء العلوم، ج 1، ص 182)'},
+{t:'Rinse Mouth',u:'کلی',d:'With three handfuls of water in the right hand, rinse the mouth three times so the water reaches every part (up to the edge of the throat); if not fasting, also gargle.',du:'اب سیدھے ہاتھ کے تین چلّو پانی سے (ہر بار نل بند کر کے) اس طرح تین کلیاں کیجئے کہ ہر بار منہ کے ہر پرزے پر (حلق کے کنارے تک) پانی بہہ جائے، اگر روزہ نہ ہو تو غرغرہ بھی کر لیجئے۔'},
+{t:'Nose',u:'ناک میں پانی',d:'With three handfuls (half a handful each) in the right hand, draw water into the nose three times up to the soft part (to the root of the nose if not fasting). Then clean the nose with the left hand, putting the little finger into the nostrils.',du:'پھر سیدھے ہی ہاتھ کے تین چلّو (اب ہر بار آدھا چلّو پانی کافی ہے) سے تین بار ناک میں نرم گوشت تک پانی چڑھائیے اور اگر روزہ نہ ہو تو ناک کی جڑ تک پانی پہنچائیے۔ اب (نل بند کر کے) الٹے ہاتھ سے ناک صاف کر لیجئے اور چھوٹی انگلی ناک کے سوراخوں میں ڈالئے۔'},
+{t:'Face',u:'چہرہ',d:'Wash the whole face three times: from where the hair normally begins to below the chin, and from one earlobe to the other. If you have a beard and are not in ihram, do khilal by entering the fingers from the throat side and bringing them out in front.',du:'تین بار سارا چہرہ اس طرح دھوئیے کہ جہاں سے عادتاً سر کے بال اگنا شروع ہوتے ہیں وہاں سے لے کر ٹھوڑی کے نیچے تک اور ایک کان کی لَو سے دوسرے کان کی لَو تک ہر جگہ پانی بہہ جائے۔ اگر داڑھی ہے اور احرام باندھے ہوئے نہیں ہیں تو (نل بند کرنے کے بعد) اس طرح خلال کیجئے کہ انگلیوں کو گلے کی طرف سے داخل کر کے سامنے کی طرف نکالئے۔'},
+{t:'Arms',u:'ہاتھ کہنیوں سمیت',d:'Wash the right arm first, starting from the fingertips, including the elbow, three times; then the left arm the same way. Washing up to half the upper arm is mustahab. Do not just pour water from the wrist and let it run — the sides of the elbow and wrist may stay dry.',du:'پھر پہلے سیدھا ہاتھ انگلیوں کے سرے سے دھونا شروع کر کے کہنیوں سمیت تین بار دھوئیے، اسی طرح پھر الٹا ہاتھ دھو لیجئے۔ دونوں ہاتھ آدھے بازو تک دھونا مستحب ہے۔ اکثر لوگ چلّو میں پانی لے کر پہنچے سے تین بار چھوڑ دیتے ہیں کہ کہنی تک بہتا چلا جاتا ہے، اس طرح کرنے سے کہنی اور کلائی کی کروٹوں پر پانی نہ پہنچنے کا اندیشہ ہے، لہٰذا بیان کردہ طریقے پر ہاتھ دھوئیے۔'},
+{t:'Masah of Head',u:'سر کا مسح',d:'(Tap closed) Leaving the thumbs and index fingers, join the tips of the other three fingers of both hands, place them on the hair or skin of the forehead and draw them to the nape with the palms kept off the head; then bring the palms back from the nape to the forehead. Index fingers and thumbs should not touch the head during this.',du:'اب (نل بند کر کے) سر کا مسح اس طرح کیجئے کہ دونوں انگوٹھوں اور کلمے کی انگلیوں کو چھوڑ کر دونوں ہاتھ کی تین تین انگلیوں کے سرے ایک دوسرے سے ملا لیجئے اور پیشانی کے بال یا کھال پر رکھ کر کھینچتے ہوئے گُدّی تک اس طرح لے جائیے کہ ہتھیلیاں سر سے جدا رہیں، پھر گدّی سے ہتھیلیاں کھینچتے ہوئے پیشانی تک لے آئیے۔ کلمے کی انگلیاں اور انگوٹھے اس دوران سر پر بالکل مس نہیں ہونے چاہئیں۔<br><span class="note">اسلامی بہنوں کیلئے زیادہ آسان طریقہ: انگلیاں سر کے اگلے حصے پر رکھے اور ہتھیلیاں سر کی کروٹوں پر اور ہاتھ جما کر گدّی تک کھینچتا لے جائے۔ (فتاویٰ رضویہ، ج 4، ص 621)</span>'},
+{t:'Ears & Neck',u:'کان اور گردن کا مسح',d:'Wipe the inner surface of the ears with the index fingers and the outer surface with the thumbs, put the little fingers into the ear holes, and wipe the back of the neck with the backs of the fingers. Wiping the throat, or the elbows and wrists, is not sunnah.',du:'پھر کلمے کی انگلیوں سے کانوں کی اندرونی سطح کا اور انگوٹھوں سے کانوں کی باہری سطح کا مسح کیجئے، اور چھنگلیاں (یعنی چھوٹی انگلیاں) کانوں کے سوراخوں میں داخل کیجئے، اور انگلیوں کی پشت سے گردن کے پچھلے حصے کا مسح کیجئے۔ بعض لوگ گلے کا اور دھلے ہوئے ہاتھوں کی کہنیوں اور کلائیوں کا مسح کرتے ہیں، یہ سنت نہیں ہے۔'},
+{t:'Feet',u:'پاؤں',d:'Wash the right foot, then the left, each time starting from the toes, up to above the ankles (up to half the shin is mustahab), three times each. Khilal of the toes is sunnah: with the left little finger, start from the right little toe and end at the big toe; then from the left big toe to the left little toe.',du:'پہلے سیدھا پھر الٹا پاؤں ہر بار انگلیوں سے شروع کر کے ٹخنوں کے اوپر تک بلکہ مستحب ہے کہ آدھی پنڈلی تک تین تین بار دھو لیجئے۔ دونوں پاؤں کی انگلیوں کا خلال کرنا سنت ہے (خلال کے دوران نل بند رکھئے)۔ اس کا مستحب طریقہ یہ ہے کہ الٹے ہاتھ کی چھنگلیا سے سیدھے پاؤں کی چھنگلیا کا خلال شروع کر کے انگوٹھے پر ختم کیجئے اور الٹے ہی ہاتھ کی چھنگلیا سے الٹے پاؤں کے انگوٹھے سے شروع کر کے چھنگلیا پر ختم کر لیجئے۔<br><span class="note">امام غزالی: ہر عضو دھوتے وقت یہ امید کرتا رہے کہ میرے اس عضو کے گناہ نکل رہے ہیں۔ (احیاء العلوم، ج 1، ص 183)</span>'},
+{t:'Dua after Wudu',u:'وضو کے بعد کی دعا',d:'After wudu, recite:',du:'وضو کے بعد یہ دعا پڑھئے:<br><span class="note">ترجمہ: اے اللہ! مجھے کثرت سے توبہ کرنے والوں میں بنا دے اور مجھے پاکیزہ رہنے والوں میں شامل کر دے۔ (نماز کے احکام، ص 13)</span>',ar:'اَللّٰھُمَّ اجْعَلْنِیْ مِنَ التَّوَّابِیْنَ وَاجْعَلْنِیْ مِنَ الْمُتَطَھِّرِیْنَ',tr:'Allahummaj\u2018alni minat-tawwabina waj\u2018alni minal-mutatahhirin.'}
 ]},
-{t:'Janaza Method',u:'نماز جنازہ',note:'⚠️ Janaza has no ruku or sujood. It is Fard Kifayah — if some Muslims perform it, the obligation is lifted from all. <span class="ur">نماز جنازہ میں رکوع سجدہ نہیں۔ یہ فرض کفایہ ہے۔</span>',steps:[
-{t:'First Takbeer + Sana',u:'پہلی تکبیر اور ثنا',d:'After the first takbeer, recite Sana with the extra praise:',du:'پہلی تکبیر کے بعد ثنا پڑھیں، اس اضافے کے ساتھ:',ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَجَلَّ ثَنَاؤُكَ وَلَا إِلَهَ غَيْرُكَ',tr:'Subhanakallahumma… wa jalla thana\u2019uka…'},
-{t:'Second Takbeer + Durood',u:'دوسری تکبیر اور درود',d:'After the second takbeer, recite Durood-e-Ibrahim (the same as in prayer).',du:'دوسری تکبیر کے بعد درود ابراہیمی پڑھیں (نماز والا)۔'},
-{t:'Third Takbeer + Dua',u:'تیسری تکبیر اور دعا',d:'After the third takbeer, make dua for the deceased:',du:'تیسری تکبیر کے بعد میت کے لیے دعا کریں:',ar:'اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا وَشَاهِدِنَا وَغَائِبِنَا وَصَغِيرِنَا وَكَبِيرِنَا وَذَكَرِنَا وَأُنْثَانَا، اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ',tr:'O Allah, forgive our living and our dead, our present and our absent…'},
-{t:'Fourth Takbeer',u:'چوتھی تکبیر',d:'Say the fourth takbeer, pause briefly, then end the prayer.',du:'چوتھی تکبیر کہیں، تھوڑا توقف کریں، پھر نماز ختم کریں۔'},
-{t:'Salam',u:'سلام',d:'Turn the head right and left with Salam, as in normal prayer.',du:'عام نماز کی طرح دائیں بائیں سلام پھیریں۔'}
+{t:'Janaza Method',u:'نمازِ جنازہ کا طریقہ (حنفی)',note:'⚠️ Janaza has no ruku or sujood. It is Fard Kifayah — if even one person performs it, the obligation is lifted from all. <span class="ur">نمازِ جنازہ میں رکوع سجدہ نہیں۔ یہ فرضِ کفایہ ہے؛ اس کے دو رکن ہیں: چار بار اللّٰہ اکبر کہنا اور قیام۔</span><br>📖 <span class="ur">ماخذ: مکتبۃ المدینہ (دعوتِ اسلامی) — رسالہ ’’نمازِ جنازہ کا طریقہ‘‘؛ بہارِ شریعت ج 1، ص 825 تا 836۔</span>',steps:[
+{t:'Niyyah',u:'نیت',d:'The muqtadi makes the intention: "I intend the funeral prayer of this deceased, for the sake of Allah, dua for this deceased, behind this imam."',du:'مقتدی اس طرح نیت کرے: <b>’’میں نیت کرتا ہوں اِس جنازے کی نماز کی، واسطے اللہ پاک کے، دعا اِس میّت کے لئے، پیچھے اِس امام کے۔‘‘</b><br><span class="note">(فتاویٰ تاتارخانیہ، ج 2، ص 153)</span>'},
+{t:'First Takbeer + Sana',u:'پہلی تکبیر اور ثنا',d:'Imam and muqtadi raise the hands to the ears, say Allahu Akbar and fold the hands below the navel. Then recite Sana, adding "wa jalla thana\u2019uka" after "wa ta\u2019ala jadduka". The imam says the takbeers aloud, the muqtadi quietly; everything else is recited quietly by all.',du:'امام اور مقتدی کانوں تک ہاتھ اٹھائیں اور ’’اَللّٰہُ اَکْبَر‘‘ کہتے ہوئے ہاتھ ناف کے نیچے باندھ لیں۔ اس کے بعد ثنا پڑھیں، جس میں ’’وَتَعَالٰی جَدُّکَ‘‘ کے بعد ’’وَجَلَّ ثَنَاؤُکَ وَلَآ اِلٰہَ غَیْرُکَ‘‘ پڑھیں۔<br><span class="note">امام تکبیریں بلند آواز سے کہے جبکہ مقتدی آہستہ آواز میں کہیں۔ باقی تمام اذکار امام اور مقتدی دونوں آہستہ آواز میں پڑھیں۔</span>',ar:'سُبْحٰنَکَ اللّٰھُمَّ وَبِحَمْدِکَ وَتَبَارَکَ اسْمُکَ وَتَعَالٰی جَدُّکَ وَجَلَّ ثَنَاؤُکَ وَلَآ اِلٰہَ غَیْرُکَ',tr:'Subhanakallahumma wa bihamdika… wa ta\u2019ala jadduka, wa jalla thana\u2019uka, wa la ilaha ghayruk.'},
+{t:'Second Takbeer + Durood',u:'دوسری تکبیر اور درود',d:'Without raising the hands, say Allahu Akbar and recite Durood-e-Ibrahimi (the same as in salah).',du:'پھر ہاتھ اٹھائے بغیر ’’اَللّٰہُ اَکْبَر‘‘ کہیں اور درودِ ابراہیمی پڑھیں (جو نماز میں پڑھا جاتا ہے)۔',ar:'اَللّٰھُمَّ صَلِّ عَلٰی مُحَمَّدٍ وَّعَلٰٓی اٰلِ مُحَمَّدٍ کَمَا صَلَّیْتَ عَلٰٓی اِبْرٰھِیْمَ وَعَلٰٓی اٰلِ اِبْرٰھِیْمَ اِنَّکَ حَمِیْدٌ مَّجِیْدٌ ۔ اَللّٰھُمَّ بَارِکْ عَلٰی مُحَمَّدٍ وَّعَلٰٓی اٰلِ مُحَمَّدٍ کَمَا بَارَکْتَ عَلٰٓی اِبْرٰھِیْمَ وَعَلٰٓی اٰلِ اِبْرٰھِیْمَ اِنَّکَ حَمِیْدٌ مَّجِیْدٌ',tr:'Allahumma salli \u2018ala Muhammadin… innaka Hamidum-Majeed.'},
+{t:'Third Takbeer + Dua (adult)',u:'تیسری تکبیر — بالغ مرد یا عورت کی دعا',d:'Again without raising the hands, say Allahu Akbar and recite the dua for the deceased. For an adult man or woman:',du:'دوبارہ بغیر ہاتھ اٹھائے ’’اَللّٰہُ اَکْبَر‘‘ کہیں اور میت کے لیے دعا پڑھیں۔ <b>بالغ مرد یا عورت</b> کے جنازے کی دعا:<br><span class="note">ترجمہ: الٰہی! ہمارے زندہ اور فوت شدہ، حاضر اور غائب، چھوٹے اور بڑے، مرد اور عورت سب کی مغفرت فرما۔ الٰہی! ہم میں سے جسے زندہ رکھ، اسلام پر زندہ رکھ، اور جسے وفات دے، ایمان پر وفات دے۔ (المستدرک للحاکم، ج 1، ص 684، حدیث 1366)</span>',ar:'اَللّٰھُمَّ اغْفِرْ لِحَیِّنَا وَمَیِّتِنَا وَشَاھِدِنَا وَغَآئِبِنَا وَصَغِیْرِنَا وَکَبِیْرِنَا وَذَکَرِنَا وَاُنْثَانَا ۔ اَللّٰھُمَّ مَنْ اَحْیَیْتَہٗ مِنَّا فَاَحْیِہٖ عَلَی الْاِسْلَامِ وَمَنْ تَوَفَّیْتَہٗ مِنَّا فَتَوَفَّہٗ عَلَی الْاِیْمَانِ',tr:'Allahummaghfir li hayyina wa mayyitina… wa man tawaffaytahu minna fa tawaffahu \u2018alal-iman.'},
+{t:'Dua for a boy (na-baligh)',u:'نابالغ لڑکے کی دعا',d:'If the deceased is a boy who had not reached puberty, recite this instead of the adult dua:',du:'اگر میت <b>نابالغ لڑکا</b> ہو تو (بالغ والی دعا کی جگہ) یہ دعا پڑھیں:<br><span class="note">ترجمہ: الٰہی! اس لڑکے کو ہمارے لیے آگے پہنچ کر سامان کرنے والا، اجر کا باعث، ذخیرہ اور ہماری سفارش کرنے والا بنا، اور اس کی سفارش قبول فرما۔ (کنز الدقائق، ص 52)</span>',ar:'اَللّٰھُمَّ اجْعَلْہُ لَنَا فَرَطًا وَّاجْعَلْہُ لَنَا اَجْرًا وَّذُخْرًا وَّاجْعَلْہُ لَنَا شَافِعًا وَّمُشَفَّعًا',tr:'Allahummaj\u2018alhu lana faratan waj\u2018alhu lana ajran wa dhukhran waj\u2018alhu lana shafi\u2018an wa mushaffa\u2018a.'},
+{t:'Dua for a girl (na-baligh)',u:'نابالغ لڑکی کی دعا',d:'If the deceased is a girl who had not reached puberty, recite:',du:'اگر میت <b>نابالغ لڑکی</b> ہو تو یہ دعا پڑھیں:<br><span class="note">ترجمہ: الٰہی! اس لڑکی کو ہمارے لیے آگے پہنچ کر سامان کرنے والی، اجر کا باعث، ذخیرہ اور ہماری سفارش کرنے والی بنا، اور اس کی سفارش قبول فرما۔ (کنز الدقائق، ص 52)</span>',ar:'اَللّٰھُمَّ اجْعَلْھَا لَنَا فَرَطًا وَّاجْعَلْھَا لَنَا اَجْرًا وَّذُخْرًا وَّاجْعَلْھَا لَنَا شَافِعَۃً وَّمُشَفَّعَۃً',tr:'Allahummaj\u2018alha lana faratan waj\u2018alha lana ajran wa dhukhran waj\u2018alha lana shafi\u2018atan wa mushaffa\u2018ah.'},
+{t:'Fourth Takbeer + Salam',u:'چوتھی تکبیر اور سلام',d:'After the dua say Allahu Akbar again (no dua after it), open the hands and give salam to both sides. In the salam intend the deceased, the angels and those present in the prayer.',du:'دعا کے بعد پھر ’’اَللّٰہُ اَکْبَر‘‘ کہیں، ہاتھ کھول دیں، پھر دونوں طرف سلام پھیر دیں۔ سلام میں میت، فرشتوں اور نماز میں موجود افراد کی نیت کرے، جیسے دیگر نمازوں کے سلام میں نیت کی جاتی ہے؛ یہاں میت کی نیت بھی شامل ہوگی۔<br><span class="note">(بہارِ شریعت، ج 1، ص 829)</span>',ar:'اَلسَّلَامُ عَلَیْکُمْ وَرَحْمَۃُ اللّٰہِ',tr:'Assalamu \u2018alaikum wa rahmatullah.'}
 ]}
 ];
 function renderGuides(){
@@ -1825,7 +1875,7 @@ function renderSurah(d){
   let h='';
   h+='<div class="note" style="text-align:center">'+m.englishNameTranslation+' • '+m.numberOfAyahs+' Ayat • '+m.revelationType+'</div>';
   h+='<div class="note" style="text-align:center;color:var(--gold)">'+(d.offline
-    ?'Tarjuma: Fateh Muhammad Jalandhry (Tanzil.net) • Arabic: Tanzil Project <span class="ur">فتح محمد جالندھری</span> • 📴 offline'
+    ?'Urdu: Fateh Muhammad Jalandhry • English: M. M. Pickthall (Tanzil.net) • Arabic: Tanzil Project <span class="ur">فتح محمد جالندھری</span> • 📴 offline'
     :'Tarjuma: Kanzul Iman — Imam Ahmed Raza Khan <span class="ur">کنزالایمان</span> • Arabic: Tanzil.net')+'</div>';
   h+=d.ayahs.map(a=>'<div class="ayah"><span class="ar">'+a.ar+'</span><span class="an">'+a.n+'</span><div class="ur" style="margin-top:6px;line-height:2">'+a.ur+'</div></div>').join('');
   rdrBody(h);
@@ -1933,6 +1983,7 @@ document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{
   else if(k==='rahnumai')openRahnumai();
   else if(k==='qa')openQA();
   else if(k==='hajj')openHajj();
+  else if(k==='wali'){goPage('pg-wali');if(window.rnWaliRender)rnWaliRender();}
 });
 
 /* ---- Quran page (embedded surah list + bookmarks) ---- */
@@ -2005,16 +2056,17 @@ renderSurah=function(d){
     +'<button class="tool-btn'+(rdrNight?' on':'')+'" id="tNight">🌙 Night</button>'
     +'<span class="note" style="margin:0">🔊 audio • 🔖 bookmark</span></div>';
   h+='<div class="note" style="text-align:center">'+m.englishNameTranslation+' • '+m.numberOfAyahs+' Ayat • '+m.revelationType+'</div>';
-  h+='<div class="note" style="text-align:center;color:var(--gold)">'+(d.offline
-    ?'Tarjuma: Fateh Muhammad Jalandhry (Tanzil.net) • Arabic: Tanzil Project <span class="ur">فتح محمد جالندھری</span> • 📴 offline'
+  h+='<div class="note" style="text-align:center;color:var(--gold)">'+(d.offline&&window.qCredit
+    ?window.qCredit()
+    :d.offline?'Tarjuma: Fateh Muhammad Jalandhry (Tanzil.net) • Arabic: Tanzil Project <span class="ur">فتح محمد جالندھری</span> • 📴 offline'
     :'Tarjuma: Kanzul Iman — Imam Ahmed Raza Khan <span class="ur">کنزالایمان</span> • Arabic: Tanzil.net')+'</div>';
   h+=d.ayahs.map(a=>{
     const key=m.number+':'+a.n, isbm=bm.indexOf(key)>=0;
     return '<div class="ayah" id="ay'+a.n+'">'
       +'<button class="audio-btn" data-mp3="'+ayahMp3(m.number,a.n)+'" title="Listen">🔊</button>'
       +'<button class="bm-btn" data-bmk="'+key+'" title="Bookmark">'+(isbm?'📌':'🔖')+'</button>'
-      +'<span class="ar">'+a.ar+'</span><span class="an">'+a.n+'</span>'
-      +'<div class="ur" style="margin-top:6px;line-height:2">'+a.ur+'</div></div>';
+      +'<span class="ar'+(window.qIP&&window.qIP(a)?' ip':'')+'">'+(window.qAr?window.qAr(a):a.ar)+'</span><span class="an">'+a.n+'</span>'
+      +'<div class="ur" style="margin-top:6px;line-height:2">'+(window.qUr?window.qUr(a):a.ur)+'</div>'+(a.en?'<div class="en-tr">'+a.en+'</div>':'')+'</div>';
   }).join('');
   rdrTitle('📖 '+m.englishName+' <span class="ar" style="font-size:.9em">'+m.name+'</span>');
   rdrBody(h);
@@ -3099,5 +3151,9 @@ refreshBookUI();
 </script>
 <script src="js/di-bg.js"></script>
 <script src="js/v3.js"></script>
+<script src="js/wali-data.js"></script>
+<script src="js/wali.js"></script>
+<script src="js/quran-plus.js"></script>
+<script src="js/quran-mushaf.js"></script>
 </body>
 </html>

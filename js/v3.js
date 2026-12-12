@@ -327,14 +327,14 @@ W.updateRing=function(){
     var rn=$('ringName');if(rn)rn.textContent=PNAME[s.next]+' in';
     var rt=$('ringTime');if(rt)rt.textContent=pad(hh)+':'+pad(mm)+':'+pad(ss);
     var ra=$('ringAt');if(ra)ra.textContent='at '+t12(nextD);
-    var nn=$('nextName');if(nn&&nn.textContent!==PNAME[s.next]){nn.textContent=PNAME[s.next];$('nextUr').textContent=PUR[s.next]+(s.next==='Asr'?(store.get('school','1')==='1'?' · حنفی':' · شافعی'):'');}
+    var nn=$('nextName');if(nn&&nn.textContent!==PNAME[s.next]){nn.textContent=PNAME[s.next];$('nextUr').textContent=PUR[s.next]+(s.next==='Asr'?(store.get('school','1')==='1'?' · حنفی':' · شافعی/مالکی/حنبلی'):'');}
     var mk=now.getHours()+':'+now.getMinutes();
     if(W._v3min!==mk){W._v3min=mk;W.renderPrayerRows();webAzanCheck(now);}
   }catch(e){}
 };
 function updChips(){
   var sc=store.get('school','1'),m=store.get('method','1'),ap=aPrefs(),any=PRAY5.some(function(k){return ap[k]!==false;});
-  $('chipAsr').textContent=sc==='1'?'Hanafi':"Shafi'i";
+  $('chipAsr').textContent=sc==='1'?'Asr: Hanafi':"Asr: Shafi'i/Maliki/Hanbali";
   $('chipMethod').textContent=m==='3'?'MWL method':'Karachi method';
   var ca=$('chipAzan');ca.textContent=any?'Azan ON':'Azan OFF';ca.classList.toggle('off',!any);
 }
@@ -344,6 +344,7 @@ $('pillOther').onclick=function(){$('pillOther').classList.add('on');$('pillFard
 
 /* ---------------- azan: native scheduler (app closed) + web fallback ---------------- */
 function offTimes(date,lat,lon,method,school){ /* calcOfflineTimes for an arbitrary date */
+  if(method==='1'&&typeof rnDITimes==='function'){var ek='elev_'+(+lat).toFixed(2)+'_'+(+lon).toFixed(2);var o=rnDITimes(date,+lat,+lon,school,store.get(ek,0));return{Fajr:o.Fajr,Dhuhr:o.Dhuhr,Asr:o.Asr,Maghrib:o.Maghrib,Isha:o.Isha};}
   var D2R=Math.PI/180,R2D=180/Math.PI;function fixA(a){a%=360;return a<0?a+360:a;}function fixH(h){h%=24;return h<0?h+24:h;}
   var y=date.getFullYear(),m=date.getMonth()+1,day=date.getDate();if(m<=2){y-=1;m+=12;}
   var A=Math.floor(y/100),B=2-A+Math.floor(A/4),JD=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+day+B-1524.5,Dd=JD-2451545.0;
@@ -651,6 +652,7 @@ W.toggleAudio=function(url,btn){
   QA.mode='';qa('.ayah.playing').forEach(function(e){e.classList.remove('playing');});
   playUrl(url,btn,null);
 };
+W.qPlayFrom=playFrom;W.qStop=stopQ;W.QA=QA;
 var _oldCloseOv=W.closeOv;W.closeOv=function(){stopQ();_oldCloseOv();};
 safe(function(){$('rdrBack').onclick=W.closeOv;});
 
