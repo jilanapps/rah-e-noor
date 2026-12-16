@@ -361,6 +361,8 @@ body.dark .prow.cur{background:#233527;}
 .ptime{font-weight:700; font-size:1.02em; font-variant-numeric:tabular-nums;}
 .ptime .ap{font-size:.72em; color:var(--muted); font-weight:400;}
 .ptime .end-red{color:#d43d2a;}
+.ptime.se{text-align:right;line-height:1.45;font-size:.95em;}
+.ptime.se .lab{font-size:.72em;color:var(--muted);font-weight:400;text-transform:uppercase;letter-spacing:.5px;}
 .azbtn{background:none; border:none; font-size:1.3em; cursor:pointer; padding:4px; flex-shrink:0;}
 .azbtn.off{opacity:.35; filter:grayscale(1);}
 /* Pill toggle */
@@ -477,7 +479,7 @@ body.dark nav button.on{color:#f06292;}
     <div id="ptimeRows"></div>
     <div id="otherCard" style="display:none">
       <div id="otherRows"></div>
-      <div class="pt-src">Ishraq ≈ Sunrise + 15 min • Zawal ≈ Dhuhr − 10 min • Tahajjud = last third of night</div>
+      <div class="pt-src">Start — End times • Ishraq ≈ Sunrise + 15 min • Chasht ≈ Sunrise + 20 min • Zawal ≈ Zuhr − 10 min • Tahajjud = last third of night, ends at Fajr</div>
     </div>
   </div>
 
@@ -524,7 +526,7 @@ body.dark nav button.on{color:#f06292;}
     </div>
   </div>
 
-  <div class="footer mini">Rah-e-Noor v3.0.5 · Developed by Dr Asif · Jilan Apps Official</div>
+  <div class="footer mini">Rah-e-Noor v3.0.6 · Developed by Dr Asif · Jilan Apps Official</div>
 </section>
 
 <!-- ================= PAGE: DUAS ================= -->
@@ -1075,7 +1077,7 @@ body.dark nav button.on{color:#f06292;}
 <script src="book-toc.js"></script>
 <script>
 /* ================= App Update Checker ================= */
-const APP_VERSION='3.0.5';
+const APP_VERSION='3.0.6';
 /* PLAY BUILD: updates via Google Play Store */
 async function checkUpdate(){
   try{
@@ -1379,17 +1381,19 @@ function otherTimesRows(){
   const f2=new Date(f.getTime()); f2.setDate(f2.getDate()+1);
   const nightMs=f2-mg, tahStart=new Date(mg.getTime()+nightMs*2/3);
   const rows=[
-    ['🌄','Sunrise','',sr],
-    ['✨','Ishraq','(approx)',ishraq],
-    ['🕌','Chasht','(approx)',chasht],
-    ['⏳','Zawal','(approx)',zawal],
-    ['🌃','Tahajjud','(last 3rd)',tahStart],
-    ['🌅','Sehri ends','',f],
-    ['🌇','Iftar','',mg]
+    ['🌄','Sunrise','',sr,ishraq],
+    ['✨','Ishraq','(approx)',ishraq,zawal],
+    ['🕌','Chasht','(approx)',chasht,zawal],
+    ['⏳','Zawal','(approx)',zawal,dh],
+    ['🌃','Tahajjud','(last 3rd)',tahStart,f2],
+    ['🌅','Sehri ends','',f,null],
+    ['🌇','Iftar','',mg,null]
   ];
   return rows.map(r=>
     '<div class="prow"><span class="pico">'+r[0]+'</span><span class="pname">'+r[1]+
-    (r[2]?' <span class="hanafi">'+r[2]+'</span>':'')+'</span><span class="ptime">'+fmtSec(r[3])+'</span></div>').join('');
+    (r[2]?' <span class="hanafi">'+r[2]+'</span>':'')+'</span><span class="ptime se">'+
+    (r[4]?'<span class="lab">Start</span> '+fmtSec(r[3])+'<br><span class="lab">End</span> <span class="end-red">'+fmtSec(r[4])+'</span>':fmtSec(r[3]))+
+    '</span></div>').join('');
 }
 function renderPrayerRows(){
   const s=prayerState(), ap=azanPrefs();
@@ -1397,16 +1401,16 @@ function renderPrayerRows(){
     const d=toDate(PT[k]);
     const disp=k==='Dhuhr'?'Zuhr':k;
     const han=(k==='Asr'||k==='Isha')?' <span class="hanafi">— Hanafi</span>':'';
-    let timeHtml=fmtSec(d);
-    if(k==='Fajr'){
-      const sr=toDate(PT.Sunrise);
-      timeHtml=fmtSec(d)+' — <span class="end-red">'+fmtSec(sr)+'</span>';
-    }
+    const ENDS={Fajr:'Sunrise',Dhuhr:'Asr',Asr:'Maghrib',Maghrib:'Isha'};
+    let endD;
+    if(k==='Isha'){endD=toDate(PT.Fajr);endD.setDate(endD.getDate()+1);}
+    else endD=toDate(PT[ENDS[k]]);
+    const timeHtml='<span class="lab">Start</span> '+fmtSec(d)+'<br><span class="lab">End</span> <span class="end-red">'+fmtSec(endD)+'</span>';
     const on=ap[k]!==false;
     return '<div class="prow'+(k===s.cur?' cur':'')+'">'+
       '<span class="pico">'+(P_ICON[k]||'☪️')+'</span>'+
       '<span class="pname">'+disp+han+'</span>'+
-      '<span class="ptime">'+timeHtml+'</span>'+
+      '<span class="ptime se">'+timeHtml+'</span>'+
       '<button class="azbtn'+(on?'':' off')+'" data-azan="'+k+'" title="Azan on/off">'+(on?'🔈':'🔇')+'</button></div>';
   }).join('');
   const pr=$('ptimeRows'); if(pr)pr.innerHTML=rows;
