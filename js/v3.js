@@ -270,7 +270,64 @@ $('locManualGo').onclick=function(){var la=parseFloat($('locLat').value),lo=pars
 
 /* loadPrayers wrapper: keep display name (village, district) instead of "…, Pakistan" */
 var _oldLoad=W.loadPrayers;
-W.loadPrayers=function(){return Promise.resolve(_oldLoad()).then(function(){showCity();afterTimes();});};
+W.loadPrayers=function(){return Promise.resolve(_oldLoad()).then(function(){applyAdj(PT);showCity();afterTimes();});};
+
+
+/* ---------------- prayer time edit (user adjustment, minutes +/-) ---------------- */
+function ptAdj(){var a=store.get('ptAdj',{})||{};var o={};PRAY5.forEach(function(k){var v=parseInt(a[k],10)||0;o[k]=Math.max(-120,Math.min(120,v));});return o;}
+function adjMin(k){return ptAdj()[k]||0;}
+function shiftHM(hm,mins){var p=String(hm).split(':');var t=((+p[0])*60+(+p[1])+mins)%1440;if(t<0)t+=1440;return pad(Math.floor(t/60))+':'+pad(t%60);}
+function applyAdj(raw){
+  if(!raw)return;
+  W._ptRaw={};Object.keys(raw).forEach(function(k){W._ptRaw[k]=raw[k];});
+  var a=ptAdj(),o={};
+  Object.keys(raw).forEach(function(k){o[k]=(PRAY5.indexOf(k)>=0&&a[k])?shiftHM(raw[k],a[k]):raw[k];});
+  PT=o;
+}
+W.rnPtAdj=ptAdj;W.rnApplyAdj=applyAdj;
+function setAdj(k,v){
+  var a=ptAdj();a[k]=Math.max(-120,Math.min(120,v));store.set('ptAdj',a);
+  applyAdj(W._ptRaw||PT);
+  W.renderPrayerRows();safe(W.updateRing);schedule();renderEditRows();
+  var ash=$('azanSheet');if(ash&&ash.classList.contains('open'))renderAzanSheet();
+}
+function adjLabel(v){return v===0?'0':(v>0?'+'+v:''+v);}
+function renderEditRows(){
+  var box=$('ptEditRows');if(!box)return;var a=ptAdj();
+  box.innerHTML=PRAY5.map(function(k){
+    return '<div class="pte-row"><div class="pte-nm"><b>'+PNAME[k]+'</b> <span class="ur">'+PUR[k]+'</span><div class="pte-tm">'+t12(toDate(PT[k]))+(a[k]?' <span class="pte-badge">'+adjLabel(a[k])+' min</span>':'')+'</div></div>'+
+    '<div class="pte-btns"><button data-adj="'+k+'" data-d="-5">-5</button><button data-adj="'+k+'" data-d="-1">-1</button><span class="pte-val">'+adjLabel(a[k])+'</span><button data-adj="'+k+'" data-d="1">+1</button><button data-adj="'+k+'" data-d="5">+5</button></div></div>';
+  }).join('');
+  qa('[data-adj]',box).forEach(function(b){b.onclick=function(){var k=b.dataset.adj;setAdj(k,adjMin(k)+(+b.dataset.d));};});
+}
+function buildEditSheet(){
+  if($('ptEditSheet'))return;
+  var st=D.createElement('style');
+  st.textContent='.pte-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(128,128,128,.18)}'+
+  '.pte-nm b{font-size:16px}.pte-tm{font-size:13px;color:var(--muted);margin-top:2px}'+
+  '.pte-badge{background:var(--gold,#c99a3a);color:#1a1405;border-radius:20px;padding:1px 8px;font-weight:700;font-size:11px}'+
+  '.pte-btns{display:flex;align-items:center;gap:5px}.pte-btns button{min-width:40px;height:38px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-weight:700;font-size:14px;cursor:pointer}'+
+  '.pte-val{min-width:38px;text-align:center;font-weight:800}'+
+  '.ptedit-btn{border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-left:6px}';
+  D.head.appendChild(st);
+  var ov=D.createElement('div');ov.className='sheet-ov';ov.id='ptEditSheet';
+  ov.innerHTML='<div class="sheet" role="dialog" aria-label="Edit prayer times"><div class="grab"></div>'+
+  '<div class="row" style="justify-content:space-between"><div><b style="font-size:19px">Edit Prayer Times</b><div class="ur" style="font-size:14px;color:var(--muted);line-height:1.6">اوقاتِ نماز اپنی سہولت کے لیے آگے پیچھے کریں</div></div>'+
+  '<button class="ibtn" data-close="ptEditSheet" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+  '<div class="note" style="margin:8px 0">Har namaz ka waqt minutes me aage (+) ya peeche (-) karein. Azan bhi isi edited waqt par aayegi. Ye setting sirf aap ke phone me save hoti hai.</div>'+
+  '<div id="ptEditRows"></div>'+
+  '<div class="row" style="gap:8px;margin-top:14px"><button class="btn" id="ptEditReset" style="flex:1">Reset — asal auqat</button><button class="btn p" data-close="ptEditSheet" style="flex:1">Done</button></div></div>';
+  D.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('open');});
+  qa('[data-close]',ov).forEach(function(b){b.addEventListener('click',function(){ov.classList.remove('open');});});
+  $('ptEditReset').onclick=function(){store.set('ptAdj',{});applyAdj(W._ptRaw||PT);W.renderPrayerRows();safe(W.updateRing);schedule();renderEditRows();toast('Prayer times reset — asal auqat wapas');};
+  /* Edit button in prayer card header, next to Share */
+  var share=$('ptShareBtn');
+  if(share&&!$('ptEditBtn')){var eb=D.createElement('button');eb.className='btn sm';eb.id='ptEditBtn';eb.innerHTML='✎ Edit times';
+    eb.onclick=function(){renderEditRows();openSheet('ptEditSheet');};
+    share.parentNode.insertBefore(eb,share);}
+}
+safe(buildEditSheet);
 
 /* ---------------- prayer rows, ring, chips ---------------- */
 function aPrefs(){return azanPrefs();}
@@ -281,15 +338,18 @@ W.renderPrayerRows=function(){
     var d=toDate(PT[k]),p=hm12(d).split('|'),on=ap[k]!==false,isNext=k===s.next,done=!isNext&&d<now;
     var sub={Fajr:'Sunrise '+t12(toDate(PT.Sunrise)),Dhuhr:'Dhuhr',Asr:(school==='1'?'Hanafi':"Shafi'i"),Maghrib:'Sunset',Isha:'Hanafi'}[k];
     if(isNext){var ms=d-now;if(ms<0)ms+=864e5;sub+=' · in '+Math.floor(ms/36e5)+'h '+pad(Math.floor(ms%36e5/6e4))+'m';}
+    var av=adjMin(k);if(av)sub=(sub?sub+' · ':'')+adjLabel(av)+' min';
     return '<div class="pt'+(isNext?' next':'')+(done?' done':'')+'"><span class="ic">'+PIC[k]+'</span>'+
       '<div class="nm">'+PNAME[k]+(sub?'<small>'+sub+'</small>':'')+'</div><span class="urn">'+PUR[k]+'</span>'+
       '<span class="tm">'+p[0]+'<small>'+p[1]+'</small></span>'+
+      '<button class="spk" data-ptedit="'+k+'" aria-label="Edit '+PNAME[k]+' time" title="Edit time">✎</button>'+
       '<button class="spk'+(on?'':' off')+'" data-azan="'+k+'" aria-label="Azan '+(on?'on':'off')+'" title="Azan on/off">'+(on?ICO.spkOn:ICO.spkOff)+'</button></div>';
   }).join('');
   var pr=$('ptimeRows');if(pr){pr.innerHTML=rows;
     qa('[data-azan]',pr).forEach(function(b){b.onclick=function(){var k=b.dataset.azan,p=aPrefs();p[k]=!(p[k]!==false);store.set('azan',p);
       W.renderPrayerRows();schedule();updChips();toast((p[k]?'🔈 Azan ON — ':'🔇 Azan OFF — ')+PNAME[k]);
-      if(p[k])permNudge();};});}
+      if(p[k])permNudge();};});
+    qa('[data-ptedit]',pr).forEach(function(b){b.onclick=function(){renderEditRows();openSheet('ptEditSheet');};});}
   var or=$('otherRows');if(or)or.innerHTML=otherRows();
   var se=$('sehriTime'),it=$('iftarTime');if(se)se.textContent=t12(toDate(PT.Fajr));if(it)it.textContent=t12(toDate(PT.Maghrib));
   renderSehri();
@@ -361,14 +421,15 @@ function eventsFor(nDays){
   var method=store.get('method','1'),school=store.get('school','1'),ap=aPrefs(),sil=store.get('silentAtPrayer',false),dur=+store.get('silentDur',35)||35;
   var today=new Date();today.setHours(12,0,0,0);
   var base=offTimes(today,c.lat,c.lon,method,school),delta={};
-  PRAY5.forEach(function(k){var t=toDate(PT[k]);delta[k]=(t.getHours()+t.getMinutes()/60)-base[k];if(Math.abs(delta[k])>0.5)delta[k]=0;});
+  var rawPT=W._ptRaw||PT;
+  PRAY5.forEach(function(k){var t=toDate(rawPT[k]);delta[k]=(t.getHours()+t.getMinutes()/60)-base[k];if(Math.abs(delta[k])>0.5)delta[k]=0;});
   var ev=[],now=Date.now();
   for(var i=0;i<nDays;i++){
     var day=new Date(today.getTime());day.setDate(day.getDate()+i);
     var ot=i===0?null:offTimes(day,c.lat,c.lon,method,school);
     PRAY5.forEach(function(k){
       var t;if(i===0)t=toDate(PT[k]).getTime();
-      else{var h=ot[k]+delta[k],dd=new Date(day.getTime());dd.setHours(0,0,0,0);t=dd.getTime()+Math.round(h*60)*6e4;}
+      else{var h=ot[k]+delta[k],dd=new Date(day.getTime());dd.setHours(0,0,0,0);t=dd.getTime()+Math.round(h*60)*6e4+adjMin(k)*6e4;}
       if(t<=now-60000)return;
       var az=ap[k]!==false;
       if(az)ev.push({t:t,k:'azan',p:k});

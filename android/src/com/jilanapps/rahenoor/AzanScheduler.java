@@ -129,12 +129,24 @@ public class AzanScheduler {
             am.cancel(pi);
             long t = nextTime(c);
             if (t <= 0) return;
-            if (canExact(c)) {
-                if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
-                else am.setExact(AlarmManager.RTC_WAKEUP, t, pi);
-            } else {
-                if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
-                else am.set(AlarmManager.RTC_WAKEUP, t, pi);
+            // v3.0.3: setAlarmClock is exempt from Doze/App Standby batching and needs no
+            // SCHEDULE_EXACT_ALARM permission — Infinix XOS was delaying
+            // setExactAndAllowWhileIdle by ~14 min (Isha due 6:39 PM rang 6:53 PM).
+            // showIntent opens the app when the user taps the alarm-clock icon.
+            try {
+                Intent li = new Intent(c, MainActivity.class);
+                li.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+                PendingIntent show = PendingIntent.getActivity(c, 0, li, fl);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi);
+            } catch (Exception e) {
+                if (canExact(c)) {
+                    if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    else am.setExact(AlarmManager.RTC_WAKEUP, t, pi);
+                } else {
+                    if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    else am.set(AlarmManager.RTC_WAKEUP, t, pi);
+                }
             }
         } catch (Exception e) { }
     }
