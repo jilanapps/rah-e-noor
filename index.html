@@ -271,6 +271,7 @@ body.dark .book-info h4{color:var(--gold);}
 #bookReader.open{display:block; position:fixed; inset:0; z-index:60; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch;}
 body.reader-open nav{display:none;}
 body.reader-open header{display:none;}
+.book-cover img.bc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;}
 .book-cover.clickable{cursor:pointer; transition:transform .2s;}
 .book-cover.clickable:active{transform:scale(.97);}
 /* ---- Book TOC (Fehrist) overlay ---- */
@@ -418,6 +419,11 @@ body.dark nav button.on{color:#f06292;}
 #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 #toast .ur{direction:rtl;}
 .pt-src{font-size:.78em; color:var(--muted); padding:10px 14px 12px;}
+
+.vid-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--card,#fff);border:1px solid var(--border);border-radius:16px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
+.vid-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex:none}
+.vid-fb{background:#1877f2}.vid-ig{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.vid-link b{display:block;font-size:16px}.vid-link small{color:var(--muted);font-size:13px}.vid-go{margin-left:auto;font-size:22px;color:var(--muted)}
 </style>
 <link rel="stylesheet" href="css/v3.css">
 </head>
@@ -511,6 +517,7 @@ body.dark nav button.on{color:#f06292;}
     <div data-go="cal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"/></svg></div><div class="l">Calendar</div><div class="ur">کیلنڈر</div></div>
     <div data-go="silent"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.7 21a2 2 0 01-3.4 0M18 8a6 6 0 00-9.3-5M6 8c0 7-3 9-3 9h14M2 2l20 20"/></svg></div><div class="l">Silent</div><div class="ur">خاموش</div></div>
     <div data-go="dailyimg"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM21 15l-5-5L5 21"/></svg></div><div class="l">Daily Image</div><div class="ur">روزانہ تصویر</div></div>
+    <div data-go="videos"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></div><div class="l">Videos</div><div class="ur">ویڈیوز</div></div>
     <div data-go="wali" id="waliTile"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/><path d="M17 4l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg></div><div class="l ur wali-l">اللہ کا ولی بننے کا طریقہ</div></div>
   </div>
 
@@ -526,7 +533,7 @@ body.dark nav button.on{color:#f06292;}
     </div>
   </div>
 
-  <div class="footer mini">Rah-e-Noor v3.0.7 · Developed by Dr Asif · Jilan Apps Official</div>
+  <div class="footer mini">Rah-e-Noor v3.0.9 · Developed by Dr Asif · Jilan Apps Official</div>
 </section>
 
 <!-- ================= PAGE: DUAS ================= -->
@@ -809,11 +816,7 @@ body.dark nav button.on{color:#f06292;}
 
   <div class="card bookhome">
     <div class="book-card">
-      <div class="book-cover" aria-label="Book cover">
-        <div class="bc-orn">☪️</div>
-        <div class="bc-title ur">تحفظِ عقیدۂ ختمِ نبوت<br>اور فتنۂ قادیانیت</div>
-        <div class="bc-author">ڈاکٹر محمد آصف امین عطاری</div>
-      </div>
+      <div class="book-cover" aria-label="Book cover"><img class="bc-img" src="books/tahaffuz-cover.jpg" alt="تحفظِ عقیدۂ ختمِ نبوت اور فتنۂ قادیانیت کا رد"></div>
       <div class="book-info">
         <div class="ur" style="font-size:12.5px;color:var(--muted)">راہِ نور ایپ میں پڑھیں کتاب</div>
         <div class="nk" style="font-size:15px;color:var(--gold);font-weight:700">التحفظ لعقيدة ختم النبوة والرد لفتنتہ القاديانيتہ</div>
@@ -854,11 +857,7 @@ body.dark nav button.on{color:#f06292;}
     <div class="card">
       <h3>📚 Islamic Books • <span class="ur">اسلامی کتابیں</span></h3>
       <div class="book-card" style="margin-top:0">
-        <div class="book-cover lg clickable" id="bookCoverBtn" role="button" tabindex="0" aria-label="Kitab kholein — Read book">
-          <div class="bc-orn">☪️</div>
-          <div class="bc-title ur">تحفظِ عقیدۂ ختمِ نبوت<br>اور فتنۂ قادیانیت</div>
-          <div class="bc-author">ڈاکٹر محمد آصف امین عطاری</div>
-        </div>
+        <div class="book-cover lg clickable" id="bookCoverBtn" role="button" tabindex="0" aria-label="Kitab kholein — Read book"><img class="bc-img" src="books/tahaffuz-cover.jpg" alt="تحفظِ عقیدۂ ختمِ نبوت اور فتنۂ قادیانیت کا رد"></div>
         <div class="book-info">
           <h4>Tahaffuz-e-Aqeeda-e-Khatm-e-Nabuwat aur Fitna-e-Qadiyaniat</h4>
           <div class="ur" style="color:var(--muted)">از: ڈاکٹر محمد آصف امین عطاری</div>
@@ -934,6 +933,22 @@ body.dark nav button.on{color:#f06292;}
 </main>
 
 <!-- ================= READER OVERLAY ================= -->
+
+<!-- ================= PAGE: VIDEOS ================= -->
+<section class="page" id="pg-videos">
+  <div class="pghead"><h2>Deeni Videos</h2><span class="ur">دینی ویڈیوز</span></div>
+  <div class="card">
+    <h3>▶️ Hamare Deeni Pages • <span class="ur">ہمارے دینی پیجز</span></h3>
+    <div class="note">Rozana duaein, wazaif aur deeni videos ke liye page kholein. Link bahir khulega.</div>
+    <a class="vid-link" href="https://www.facebook.com/1432141149990440" target="_blank" rel="noopener"><span class="vid-ic vid-fb">f</span><span><b>Deen with Jilan</b><small>Facebook · Rozana masnoon duaein</small></span><span class="vid-go">›</span></a>
+    <a class="vid-link" href="https://www.facebook.com/107956485159048" target="_blank" rel="noopener"><span class="vid-ic vid-fb">f</span><span><b>Attari Jalali</b><small>Facebook · Wazaif aur deeni waqiat</small></span><span class="vid-go">›</span></a>
+    <a class="vid-link" href="https://www.facebook.com/105757538725131" target="_blank" rel="noopener"><span class="vid-ic vid-fb">f</span><span><b>Rah-e-Noor</b><small>Facebook · Deeni paighamat</small></span><span class="vid-go">›</span></a>
+    <a class="vid-link" href="https://www.facebook.com/105955928325926" target="_blank" rel="noopener"><span class="vid-ic vid-fb">f</span><span><b>Mohammad Asif Ameen</b><small>Facebook · Hadees aur deeni videos</small></span><span class="vid-go">›</span></a>
+    <a class="vid-link" href="https://www.instagram.com/deenwithjilan/" target="_blank" rel="noopener"><span class="vid-ic vid-ig">◎</span><span><b>Deen with Jilan</b><small>Instagram · @deenwithjilan</small></span><span class="vid-go">›</span></a>
+    <a class="vid-link" href="https://www.instagram.com/dr_mohammad_asif_ameen_attari/" target="_blank" rel="noopener"><span class="vid-ic vid-ig">◎</span><span><b>Attari Jalali</b><small>Instagram · Deeni videos</small></span><span class="vid-go">›</span></a>
+  </div>
+  <div class="footer mini">Rah-e-Noor v3.0.9 · Developed by Dr Asif · Jilan Apps Official</div>
+</section>
 <div id="readerOv">
   <div class="rdr-head">
     <button class="bk" id="rdrBack">← Back <span class="ur">واپس</span></button>
@@ -947,6 +962,7 @@ body.dark nav button.on{color:#f06292;}
   <button class="on" data-pg="pg-home"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V11a7 7 0 0114 0v10M12 4V2M9 21v-5a3 3 0 016 0v5"/></svg></span>Rohani</button>
   <button id="bookNavBtn" data-pg="pg-books"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 013 3v14a2 2 0 00-2-2H2zM22 4h-7a3 3 0 00-3 3v14a2 2 0 012-2h8z"/></svg></span>Kitab<span class="nur">کتاب</span></button>
   <button id="silentNavBtn"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.7 21a2 2 0 01-3.4 0M18.6 13A17 17 0 0118 8M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.3-5M2 2l20 20"/></svg></span>Silent</button>
+  <button data-pg="pg-videos"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></span>Videos<span class="nur">ویڈیوز</span></button>
   <button id="calNavBtn" data-pg="pg-cal"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>Calendar</button>
   <button class="th" id="themeNavBtn" aria-label="Theme"><span id="themeIco"></span></button>
 </nav>
@@ -1987,6 +2003,7 @@ document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{
   else if(k==='rahnumai')openRahnumai();
   else if(k==='qa')openQA();
   else if(k==='hajj')openHajj();
+  else if(k==='videos'){goPage('pg-videos');}
   else if(k==='wali'){goPage('pg-wali');if(window.rnWaliRender)rnWaliRender();}
 });
 
